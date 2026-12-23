@@ -1,0 +1,27 @@
+[package]
+name = "bypdf-data"
+version = "0.2.0"
+license = "MIT"
+edition = "2024"
+
+[dependencies]
+bypdf-core = { path = "../core" }
+calamine = "0.40"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+csv = "1"
+encoding_rs = "0.8"
+flate2 = "1.1"
+indexmap = "2"
+quick-xml = "0.43"
+rust_xlsxwriter = { version = "0.107", features = ["constant_memory"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml_ng = "0.10"
+sevenz-rust2 = { version = "0.30", features = ["deflate", "zstd"] }
+tar = "0.4.47"
+unrar_sys = "0.5.8"
+zip = { version = "9", default-features = false, features = ["aes-crypto", "bzip2", "deflate-flate2-zlib-rs", "deflate64", "lzma", "ppmd", "xz", "zstd"] }
+
+[dev-dependencies]
+cfb = "0.17"
+tempfile = "3"

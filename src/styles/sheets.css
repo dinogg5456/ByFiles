@@ -1,0 +1,257 @@
+/* The sheets: one object at three sizes (badge, queue sentence, empty state). */
+.sheet {
+  --fold: clamp(30px, 5.500vh, 46px);
+  container-type: size;
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  filter: drop-shadow(0 5px 10px var(--shadow));
+  transition: transform 0.3s var(--ease);
+}
+.sheet:focus-visible {
+  border-radius: 10px;
+  outline-offset: 5px;
+}
+button.sheet:hover {
+  transform: translateY(-3px);
+}
+.sheet-paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--under);
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+.sheet-face {
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  color: var(--on);
+  animation: lay 0.46s var(--ease);
+}
+/* A new sheet is laid over the old one, always coming from the arrow. */
+@keyframes lay {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.sheet-from .sheet-face {
+  animation-name: lay-back;
+}
+@keyframes lay-back {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.sheet-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 56%;
+  opacity: 0.4;
+  /* Leaves the corner where the words sit clean. */
+  mask-image: linear-gradient(to top right, transparent 34%, #000 66%);
+}
+.sheet-face .sheet-art {
+  animation: settle 0.6s var(--ease);
+}
+@keyframes settle {
+  from {
+    transform: translateX(-36px);
+  }
+}
+.sheet-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  border-bottom-left-radius: 7px;
+  background: linear-gradient(45deg, color-mix(in oklab, var(--c), #fff 62%), color-mix(in oklab, var(--c), #fff 34%) 50%, transparent 50%);
+  box-shadow: -3px 4px 8px rgb(0 0 0 / 0.16);
+  transition: background-color 0.3s;
+}
+.sheet-uninked {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, #000 50%, transparent);
+  transform-origin: right;
+  transition: transform 0.25s linear;
+}
+.sheet-note {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  max-width: 46%;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sheet-words {
+  position: absolute;
+  left: 20px;
+  right: 16px;
+  bottom: 12px;
+  font-size: min(calc(132cqi / var(--len)), 45cqh, 104px);
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.sheet-prep {
+  font-weight: 400;
+}
+.badge {
+  --cut: 27%;
+  position: relative;
+  display: inline-grid;
+  place-items: end center;
+  flex: none;
+  width: 30px;
+  height: 36px;
+  padding-bottom: 5px;
+  border-radius: 3px;
+  background: var(--c);
+  color: var(--on);
+  font-size: 10.5px;
+  font-weight: 750;
+  font-stretch: 84%;
+  line-height: 1;
+  clip-path: polygon(0 0, 68% 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+.badge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32%;
+  height: var(--cut);
+  background: color-mix(in oklab, var(--c), #fff 58%);
+}
+.badge[data-long] {
+  font-stretch: 66%;
+  font-size: 10px;
+}
+.badge-s {
+  width: 30px;
+  height: 20px;
+  padding-bottom: 5px;
+  clip-path: polygon(0 0, 78% 0, 100% 34%, 100% 100%, 0 100%);
+  vertical-align: -5px;
+}
+.badge-s::after {
+  width: 22%;
+  height: 34%;
+}
+.badge-l {
+  width: 76px;
+  height: 96px;
+  padding-bottom: 12px;
+  border-radius: 7px;
+  font-size: 23px;
+}
+.badge-l[data-long] {
+  font-size: 21px;
+}
+
+/* Empty state: the ByLabs symbol, open. --u is one unit of its drawing. */
+.open-mark {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  container-type: size;
+}
+.open-mark-board {
+  --u: min(calc(100cqh / 322), calc(100cqw / 252));
+  --gap: 24;
+  position: relative;
+  width: calc(235 * var(--u));
+  height: calc(249 * var(--u));
+}
+.open-mark-board > svg {
+  position: absolute;
+  inset: 0;
+  fill: var(--ink);
+  transition: transform 0.5s var(--ease);
+  animation: part 0.8s var(--ease) backwards;
+}
+.open-mark-upper {
+  transform: translate(calc(var(--gap) * -0.340 * var(--u)), calc(var(--gap) * -1 * var(--u)));
+}
+.open-mark-lower {
+  transform: translate(calc(var(--gap) * 0.340 * var(--u)), calc(var(--gap) * 1 * var(--u)));
+}
+/* It starts closed, as the logo. */
+@keyframes part {
+  from {
+    transform: none;
+  }
+}
+.open-mark-files {
+  position: absolute;
+  top: calc(100 * var(--u));
+  left: calc(-2 * var(--u));
+  transform: rotate(-19.500deg);
+  transform-origin: 50% 50%;
+}
+.open-mark-sheet {
+  --fold: calc(17 * var(--u));
+  position: absolute;
+  left: calc(var(--i) * 45 * var(--u));
+  width: calc(64 * var(--u));
+  height: calc(86 * var(--u));
+  filter: drop-shadow(-3px 5px 8px rgb(0 0 0 / 0.28));
+  transition: transform 0.5s var(--ease);
+  transition-delay: calc(var(--i) * 25ms);
+  animation: feed 0.8s var(--ease) backwards;
+  animation-delay: calc((4 - var(--i)) * 55ms + 0.1s);
+}
+@keyframes feed {
+  from {
+    transform: translateX(calc(-70 * var(--u)));
+    opacity: 0;
+  }
+}
+.fan-paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(4 * var(--u));
+  background: var(--c);
+  color: var(--on);
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+.fan-paper .sheet-art {
+  top: auto;
+  bottom: 0;
+  width: 100%;
+  height: 76%;
+  opacity: 0.42;
+  mask-image: none;
+}
+.fan-paper b {
+  position: absolute;
+  left: calc(6 * var(--u));
+  top: calc(7 * var(--u));
+  font: 700 calc(12.500 * var(--u)) / 1 var(--display);
+  letter-spacing: -0.04em;
+}
+[data-dragging] .open-mark-board {
+  --gap: 36;
+}
+[data-dragging] .open-mark-sheet {
+  transform: translateX(calc((var(--i) - 2) * 7 * var(--u)));
+}

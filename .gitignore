@@ -1,0 +1,20 @@
+node_modules
+dist
+target
+target-*
+*.log
+*.local
+.DS_Store
+
+# Downloaded by scripts/fetch-vendor.ps1
+/vendor/pdfium/pdfium.dll
+/vendor/ffmpeg/
+
+/src-tauri/gen/schemas
+/tests/out
+
+# Editors and assistants
+.idea
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json

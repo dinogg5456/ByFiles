@@ -1,0 +1,58 @@
+<p align="center">
+  <img src="src-tauri/icons/128x128@2x.png" width="112" alt="ByPDF icon">
+</p>
+
+<h1 align="center">ByPDF</h1>
+
+<p align="center">
+  Convert documents, pictures, audio and video on your Windows PC, without uploading anything.<br>
+  Made by <strong>ByLabs</strong>. <a href="README.md">Leer en español</a>.
+</p>
+
+![The conversion screen](docs/images/convertir.png)
+
+## What it does
+
+- **341 format combinations**, such as PDF to Word, Word to PDF, PDF to Excel, HEIC to JPG and MP4 to MP3.
+- **15 PDF tools:** merge, split, reorder, rotate, compress, pictures to PDF, extract pictures, watermark, page numbers, sign, crop, properties, redact, add and remove passwords.
+- **OCR** for photos and scans, using the languages installed in Windows.
+- **Watched folders**, saved profiles and an Explorer menu entry.
+- **Command line:** `bypdf-cli convert report.docx --to pdf`. Run `bypdf-cli --help` for the rest.
+
+![Redacting a PDF](docs/images/herramientas.png)
+
+The app is available in Spanish and English.
+
+## Privacy
+
+Everything runs on your computer. There are no accounts, telemetry or background downloads. Originals are never modified and results never overwrite other files. Passwords are not stored, and the log has no file names.
+
+## Install
+
+Get the installer from **Releases**. It needs 64-bit Windows 10 or 11, and no administrator rights. It is not code-signed yet, so SmartScreen may show a warning; you can check the file against `SHA256SUMS.txt`.
+
+Microsoft Office, or LibreOffice, gives the best results with Word, Excel and PowerPoint files. Without them ByPDF uses its own engine, which keeps the content and basic formatting.
+
+## Known limits
+
+- PDF to Word rebuilds paragraphs, tables and pictures; complex layouts may need touching up.
+- Sign places a picture of your signature. It is not a certificate-based digital signature.
+- Crop hides the margins but keeps them in the file. Use Redact for private data.
+
+## Build
+
+You need Rust, Node 24 and the Visual Studio C++ tools.
+
+```powershell
+.\scripts\fetch-vendor.ps1
+npm install
+npm run tauri build
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) (in Spanish) for the code layout and tests, and [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+## License
+
+The ByPDF code is under the [MIT License](LICENSE). It does not cover the ByLabs name and logo, which are trademarks of ByLabs.
+
+ByPDF bundles [FFmpeg](https://ffmpeg.org) as a separate program under GPLv3. Third-party licences are in [vendor/licenses](vendor/licenses).

@@ -1,0 +1,41 @@
+# Push a tag such as v0.2.0 to build the installer and leave a draft release to review.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check that the tag matches the app version
+        shell: powershell
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME, app $version" }
+      - run: ./scripts/fetch-vendor.ps1
+        shell: powershell
+      - run: npm ci
+      - run: npm run tauri build
+      - name: Write checksums
+        shell: powershell
+        run: |
+          $setup = Get-Item target/release/bundle/nsis/*-setup.exe
+          "$((Get-FileHash $setup).Hash.ToLower())  $($setup.Name)" | Out-File SHA256SUMS.txt -Encoding ascii
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            target/release/bundle/nsis/*-setup.exe
+            SHA256SUMS.txt

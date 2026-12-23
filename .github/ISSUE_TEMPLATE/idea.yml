@@ -1,0 +1,9 @@
+name: Idea
+description: Una función o formato nuevo / A new feature or format
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Qué necesitas hacer / What do you need to do
+    validations: { required: true }

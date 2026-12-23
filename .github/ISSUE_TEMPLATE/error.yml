@@ -1,0 +1,23 @@
+name: Error
+description: Algo no funciona / Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasó / What happened
+      description: Di de qué formato a cuál convertías. / Say which format to which.
+    validations: { required: true }
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnóstico / Diagnostics
+      description: "Ajustes > Copiar diagnóstico. No incluye nombres de archivos. / Settings > Copy diagnostics. It has no file names."
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacidad / Privacy
+      options:
+        - label: No adjunto documentos con datos personales. / I am not attaching documents with personal data.
+          required: true

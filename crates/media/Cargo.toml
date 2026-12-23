@@ -1,0 +1,37 @@
+[package]
+name = "bypdf-media"
+version = "0.2.0"
+license = "MIT"
+edition = "2024"
+
+[dependencies]
+bypdf-core = { path = "../core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "tiff", "bmp", "gif", "ico", "webp", "rayon"] }
+tiff = "0.11"
+libwebp-sys = "0.14"
+# Without "asm", which needs NASM.
+ravif = { version = "0.13", default-features = false, features = ["threading"] }
+rgb = "0.8"
+# Without "svgz": gzip input would be an unbounded decompression.
+resvg = { version = "0.51", default-features = false, features = ["text", "system-fonts", "memmap-fonts", "raster-images"] }
+moxcms = "0.8"
+fast_image_resize = { version = "6.2", features = ["image"] }
+kamadak-exif = "0.6"
+img-parts = "0.4"
+pdf-writer = "0.16"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Imaging",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+lopdf = { version = "0.48", default-features = false }

@@ -1,0 +1,13 @@
+ByPDF incluye programas de terceros.
+
+FFmpeg 9.0.2 (carpeta "ffmpeg")
+  Programa independiente que ByPDF ejecuta por separado, sin modificar.
+  Licencia: GNU GPL versión 3 (ffmpeg-GPLv3.txt). Sin garantía.
+  Compilación: https://www.gyan.dev/ffmpeg/builds/ (detalles en ffmpeg-build.txt)
+  Código fuente: https://github.com/FFmpeg/FFmpeg/commit/946fcce07b
+
+PDFium
+  Licencia en pdfium.txt. https://pdfium.googlesource.com/pdfium/
+
+UnRAR
+  Licencia en unrar.txt. Solo se usa para extraer archivos RAR.

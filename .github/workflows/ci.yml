@@ -1,0 +1,53 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  engines:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor/pdfium/pdfium.dll
+            vendor/ffmpeg
+          key: vendor-${{ hashFiles('scripts/fetch-vendor.ps1') }}
+      - run: ./scripts/fetch-vendor.ps1
+        shell: powershell
+      - run: Add-Content $env:GITHUB_PATH "$env:GITHUB_WORKSPACE\vendor\ffmpeg"
+      # The app crate embeds the built interface.
+      - run: npm ci
+      - run: npm run build
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # Tests that need Microsoft Office or a missing OCR language skip themselves.
+      - run: cargo test --workspace --locked

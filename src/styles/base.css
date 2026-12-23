@@ -1,0 +1,140 @@
+:root {
+  color-scheme: light dark;
+  /* Black and white only. Colour belongs to file formats, plus --bad and --good for text. */
+  --frame: light-dark(#0a0a0a, #000);
+  --frame-high: light-dark(#2b2b2b, #242424);
+  --on-frame: #fff;
+  --on-frame-soft: #b4b4b4;
+  --ground: light-dark(#f6f6f6, #131313);
+  --paper: light-dark(#fff, #1c1c1c);
+  --sunken: light-dark(#ebebeb, #2a2a2a);
+  --soft: light-dark(#e4e4e4, #333);
+  --ink: light-dark(#0a0a0a, #fafafa);
+  --on-ink: light-dark(#fff, #0a0a0a);
+  --ink-high: light-dark(#333, #d0d0d0);
+  --muted: light-dark(#5c5c5c, #a8a8a8);
+  --faint: light-dark(#8c8c8c, #7a7a7a);
+  --line: light-dark(#dcdcdc, #333);
+  --line-strong: light-dark(#878787, #757575);
+  --bad: light-dark(#b3261e, #ff9b92);
+  --good: light-dark(#17693d, #7fd6a4);
+  --shadow: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6));
+  --display: "Montserrat Variable", "Archivo Variable", sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --round: 8px;
+  font: 14px/1.45 "Archivo Variable", "Segoe UI", sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--frame);
+  color: var(--ink);
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+}
+h1 {
+  font: 700 25px/1.14 var(--display);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+h2 {
+  font: 700 14.5px/1.35 var(--display);
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+code {
+  font: 12px/1.5 Consolas, monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.spacer {
+  flex: 1;
+}
+.muted {
+  color: var(--muted);
+}
+.pad {
+  padding: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
