@@ -26,6 +26,9 @@ pub struct OcrResult {
     /// Size of the image after those turns.
     pub width: u32,
     pub height: u32,
+    /// Radians the text leans clockwise. The boxes are where the words would be once straightened
+    /// around the centre of the image.
+    pub lean: f32,
 }
 
 /// Very frequent short words of the languages with Latin script: garbage rarely contains them.
@@ -93,6 +96,8 @@ pub struct Recognizer {
     max: u32,
 }
 
+type RawLine = Vec<(String, windows::Foundation::Rect)>;
+
 impl Recognizer {
     /// `language` is BCP-47; "es" matches "es-MX" and the other way round.
     pub fn new(language: Option<&str>) -> Result<Self> {
@@ -153,6 +158,11 @@ impl Recognizer {
         Ok(best)
     }
 
+    /// One pass as it stands, for a piece of a page already known to be upright.
+    pub fn recognize_upright(&self, img: &GrayImage) -> Result<OcrResult> {
+        self.pass(img, 0)
+    }
+
     fn pass(&self, img: &GrayImage, turns: u8) -> Result<OcrResult> {
         let (w, h) = img.dimensions();
         let long = w.max(h).max(1);
@@ -183,7 +193,7 @@ impl Recognizer {
         } else {
             src
         };
-        let lines = in_mta(|| self.run(src).map_err(failed))?;
+        let (lines, lean) = in_mta(|| self.run(src).map_err(failed))?;
         let back = |r: windows::Foundation::Rect| Rect {
             x0: r.X / scale,
             y0: r.Y / scale,
@@ -194,10 +204,10 @@ impl Recognizer {
             .into_iter()
             .map(|l| l.into_iter().map(|(text, r)| OcrWord { text, rect: back(r) }).collect())
             .collect();
-        Ok(OcrResult { lines, turns, width: w, height: h })
+        Ok(OcrResult { lines, turns, width: w, height: h, lean })
     }
 
-    fn run(&self, img: &GrayImage) -> windows::core::Result<Vec<Vec<(String, windows::Foundation::Rect)>>> {
+    fn run(&self, img: &GrayImage) -> windows::core::Result<(Vec<RawLine>, f32)> {
         let writer = DataWriter::new()?;
         writer.WriteBytes(img.as_raw())?;
         let bitmap = SoftwareBitmap::CreateCopyFromBuffer(
@@ -224,6 +234,8 @@ impl Recognizer {
                 lines.push(words);
             }
         }
-        Ok(lines)
+        // Null when the text is level.
+        let lean = result.TextAngle().and_then(|a| a.Value()).unwrap_or(0.0);
+        Ok((lines, (lean as f32).to_radians()))
     }
 }

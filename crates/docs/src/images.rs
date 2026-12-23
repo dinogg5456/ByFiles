@@ -13,8 +13,8 @@ use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
-use windows::Win32::System::Variant::VT_UI2;
-use windows::core::w;
+use windows::Win32::System::Variant::{VT_UI2, VT_UI4};
+use windows::core::{PCWSTR, w};
 
 /// A picture as it comes from the file.
 pub struct Source {
@@ -26,6 +26,8 @@ pub struct Source {
     pub jpeg: Option<Vec<u8>>,
     /// Compressed with losses, so another copy may be too.
     pub lossy: bool,
+    /// A small copy of another page, which viewers do not count as one.
+    pub reduced: bool,
 }
 
 type Each<'a> = &'a mut (dyn FnMut(Source) -> Result<()> + Send);
@@ -62,7 +64,7 @@ pub fn each_frame(path: &Path, format: &str, each: Each) -> Result<()> {
     let icc = decoder.icc_profile().ok().flatten();
     let image = DynamicImage::from_decoder(decoder).map_err(invalid)?;
     let lossy = jpeg || (format == "webp" && !data.windows(4).take(4096).any(|w| w == b"VP8L"));
-    each(Source { image, turn, icc, jpeg: jpeg.then_some(data), lossy })
+    each(Source { image, turn, icc, jpeg: jpeg.then_some(data), lossy, reduced: false })
 }
 
 /// Transparency becomes white, as on paper.
@@ -121,10 +123,11 @@ fn wic(data: &[u8], format: &str, each: Each) -> Result<()> {
             let opaque = buf.as_chunks::<4>().0.iter().all(|p| p[3] == 255);
             // Windows turns HEIC and AVIF pictures itself, but not TIFF.
             let turn = if format == "tiff" { orientation(&frame) } else { Orientation::NoTransforms };
+            let reduced = format == "tiff" && tag(&frame, w!("/ifd/{ushort=254}")).is_some_and(|t| t & 1 == 1);
             Ok(RgbaImage::from_raw(w, h, buf).map(|img| {
                 let img = DynamicImage::ImageRgba8(img);
                 let image = if opaque { DynamicImage::ImageRgb8(img.into_rgb8()) } else { img };
-                Source { image, turn, icc: None, jpeg: None, lossy: matches!(format, "heic" | "avif") }
+                Source { image, turn, icc: None, jpeg: None, lossy: matches!(format, "heic" | "avif"), reduced }
             }))
         };
         let mut any = false;
@@ -168,12 +171,20 @@ unsafe fn biggest(decoder: &IWICBitmapDecoder, frames: u32) -> u32 {
 }
 
 fn orientation(frame: &IWICBitmapFrameDecode) -> Orientation {
-    // SAFETY: the tag of the variant is checked before reading it.
-    let tag = unsafe {
-        let mut v = PROPVARIANT::default();
-        let read = frame.GetMetadataQueryReader().and_then(|r| r.GetMetadataByName(w!("/ifd/{ushort=274}"), &mut v));
-        let v = &v.Anonymous.Anonymous;
-        if read.is_ok() && v.vt == VT_UI2 { v.Anonymous.uiVal } else { 1 }
-    };
+    let tag = tag(frame, w!("/ifd/{ushort=274}")).unwrap_or(1);
     Orientation::from_exif(tag as u8).unwrap_or(Orientation::NoTransforms)
+}
+
+fn tag(frame: &IWICBitmapFrameDecode, name: PCWSTR) -> Option<u32> {
+    // SAFETY: the type of the variant is checked before reading it.
+    unsafe {
+        let mut v = PROPVARIANT::default();
+        frame.GetMetadataQueryReader().and_then(|r| r.GetMetadataByName(name, &mut v)).ok()?;
+        let v = &v.Anonymous.Anonymous;
+        match v.vt {
+            VT_UI2 => Some(v.Anonymous.uiVal.into()),
+            VT_UI4 => Some(v.Anonymous.ulVal),
+            _ => None,
+        }
+    }
 }

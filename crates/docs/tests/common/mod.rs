@@ -1,4 +1,6 @@
 #![allow(dead_code)]
+pub mod invoice;
+
 use byfiles_core::*;
 use byfiles_docs::{DocsConfig, engines, run_pdf_tool};
 use lopdf::content::{Content, Operation};
@@ -130,7 +132,7 @@ pub fn has(text: &str, all: &[&str]) {
     }
 }
 
-fn latin(s: &str) -> Vec<u8> {
+pub fn latin(s: &str) -> Vec<u8> {
     s.chars().map(|c| u32::from(c).min(255) as u8).collect()
 }
 
