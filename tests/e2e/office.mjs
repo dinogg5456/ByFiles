@@ -66,26 +66,19 @@ const two = await convert(put("f2.html", invoice("A-102", "25/04/2026", "Distrib
 const word = await convert(two, "pdf", "docx");
 let fields;
 await check("learn from one invoice", async () => {
-  // Finds the values by asking for thin bands of the page, as a person would by looking.
-  const find = async (start) => {
+  // Tries thin bands of the page until one holds the value, as a person would by looking. The label is left out of the answer.
+  const mark = async (expected) => {
     for (let y = 0.03; y < 0.9; y += 0.004) {
-      const r = await app.invoke("learn_field", { path: one, area: { page: 1, x: 0.02, y, width: 0.96, height: 0.02 }, password: null });
-      if (r.text.trim().startsWith(start)) return y;
+      const area = { page: 1, x: 0.02, y, width: 0.96, height: 0.022 };
+      const r = await app.invoke("learn_field", { path: one, area, password: null });
+      if (r.text.trim() === expected && r.anchor) return { r, area };
     }
-    throw new Error(`not on the page: ${start}`);
+    throw new Error(`could not mark ${expected}`);
   };
   fields = [];
-  for (const [label, expected, kind] of [["Fecha", "12/03/2026", "date"], ["Total", "319,00", "number"]]) {
-    const y = await find(label);
-    // From the right edge towards the left until the whole value and not the label is inside.
-    let best;
-    for (let x = 0.4; x > 0.02 && !best; x -= 0.005) {
-      const area = { page: 1, x, y, width: 0.97 - x, height: 0.02 };
-      const r = await app.invoke("learn_field", { path: one, area, password: null });
-      if (r.text.trim() === expected) best = { r, area };
-    }
-    assert.ok(best, `could not mark ${expected}`); assert.equal(best.r.kind, kind); assert.ok(best.r.anchor, "no label");
-    fields.push({ name: best.r.name ?? label, kind, area: best.area, anchor: best.r.anchor });
+  for (const [expected, kind] of [["12/03/2026", "date"], ["319,00", "number"]]) {
+    const { r, area } = await mark(expected);
+    assert.equal(r.kind, kind); fields.push({ name: r.name ?? expected, kind, area, anchor: r.anchor });
   }
   assert.match(fields[1].name, /^total/i);
 });

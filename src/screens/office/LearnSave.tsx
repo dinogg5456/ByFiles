@@ -89,6 +89,7 @@ export function SaveTableDialog({ files, skipped, fields, valueOf, pending, name
         </span>
         <Toggle label={texts.withFile} checked={withFile} onChange={setWithFile} />
       </div>
+      <p className="learn-note">{texts.scanNote}</p>
     </Dialog>
   );
 }
