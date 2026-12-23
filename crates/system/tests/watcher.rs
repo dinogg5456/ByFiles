@@ -73,7 +73,8 @@ fn only_new_and_changed_files_that_match() {
     }
     b.watcher.set_rules(vec![rule("r", b.dir.path(), &["docx"], "pdf")]);
     // Right away: nothing may be lost between setting the rules and the first listing.
-    b.put("año nuevo.docx");
+    // Not the size of "renombrado.docx": on a coarse clock both would look like the same file.
+    fs::write(b.path("año nuevo.docx"), "un archivo nuevo de verdad").unwrap();
     b.put("otro.txt");
     b.put("~$viejo.docx");
     b.put(".bypdf-1-1.docx");
