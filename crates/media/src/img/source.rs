@@ -197,6 +197,16 @@ impl Source {
         Ok((tree.size().width(), tree.size().height()))
     }
 
+    fn heif_through_ffmpeg(&self, alpha: bool, ctx: &JobCtx) -> Result<Vec<u8>> {
+        let Some(joined) = heif::join_extents(&self.bytes) else {
+            return self.ffmpeg.decode_still(&self.path, alpha, ctx);
+        };
+        let dir = tempfile::Builder::new().prefix("bypdf-").tempdir()?;
+        let copy = dir.path().join("image.heif");
+        std::fs::write(&copy, joined)?;
+        self.ffmpeg.decode_still(&copy, alpha, ctx)
+    }
+
     fn load_heif(&self, ctx: &JobCtx) -> Result<Page> {
         let exif = exif::Reader::new().read_from_container(&mut Cursor::new(&self.bytes)).ok().map(|e| {
             let mut raw = e.buf().to_vec();
@@ -214,7 +224,7 @@ impl Source {
                 };
                 (image, d.icc)
             }
-            Err(wic_error) => match self.ffmpeg.decode_still(&self.path, alpha_only.is_some(), ctx) {
+            Err(wic_error) => match self.heif_through_ffmpeg(alpha_only.is_some(), ctx) {
                 Ok(png) => {
                     let page = load_raster(&png, ImageFormat::Png)?;
                     (page.image, page.icc)

@@ -449,7 +449,9 @@ fn broken_and_hostile_files_fail_cleanly() {
                 continue;
             }
             let error = run(&images(), &path, to, opts()).unwrap_err();
-            assert_eq!(error.code(), "invalidInput", "{name} -> {to}: {error}");
+            // Without the HEVC extension of Windows nobody can tell that the file is damaged.
+            let no_codec = name == "cut.heic" && error.code() == "engineUnavailable";
+            assert!(no_codec || error.code() == "invalidInput", "{name} -> {to}: {error}");
         }
         assert!(bypdf_media::render_preview(&path, 50).is_err());
     }

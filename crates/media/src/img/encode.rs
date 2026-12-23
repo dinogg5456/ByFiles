@@ -1,4 +1,5 @@
 use super::anim::{binarize_alpha, over_white};
+use super::heif;
 use super::source::{Page, Source, resize};
 use super::{color, encode_error, webp};
 use bypdf_core::{ConvertError, ConvertOptions, JobCtx, Result};
@@ -141,7 +142,7 @@ fn avif(page: Page, quality: u8) -> Result<Vec<u8>> {
         let px: Vec<rgb::RGB8> = img.pixels().map(|p| p.0.into()).collect();
         enc.encode_rgb(ravif::Img::new(&px, w, h)).map_err(failed)?
     };
-    Ok(encoded.avif_file)
+    Ok(heif::join_extents(&encoded.avif_file).unwrap_or(encoded.avif_file))
 }
 
 /// Square icon with the usual sizes, up to the first one that holds the whole image.

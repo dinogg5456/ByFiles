@@ -19,7 +19,7 @@ fn boxes(b: &[u8], within: Range<usize>) -> Vec<([u8; 4], Range<usize>)> {
             1 => at.saturating_add(number(b, at + 8, 8).unwrap_or(usize::MAX)),
             n => at + n,
         };
-        if end <= at + 8 || end > within.end {
+        if end < at + 8 || end > within.end {
             break;
         }
         found.push(([name[0], name[1], name[2], name[3]], at + 8..end));
@@ -70,6 +70,55 @@ pub fn with_alpha_as_primary(b: &[u8]) -> Option<Vec<u8>> {
     Some(copy)
 }
 
+/// FFmpeg, and the programs built on it, reject files where an item is stored in several pieces, which
+/// is how the AVIF encoder writes the EXIF. Joins the pieces that are already side by side. The size of
+/// the file and the position of the data do not change. None if there is nothing to join.
+pub fn join_extents(b: &[u8]) -> Option<Vec<u8>> {
+    let meta = find(b, 0..b.len(), b"meta")?;
+    let iloc = find(b, meta.start + 4..meta.end, b"iloc")?;
+    let version = number(b, iloc.start, 1)?;
+    let sizes = number(b, iloc.start + 4, 2)?;
+    let (offset, length, base) = (sizes >> 12, sizes >> 8 & 15, sizes >> 4 & 15);
+    // Extents with an index of their own are not plain ranges.
+    if version > 2 || (version > 0 && sizes & 15 != 0) || offset == 0 || length == 0 {
+        return None;
+    }
+    let id = if version == 2 { 4 } else { 2 };
+    let fixed = id + if version > 0 { 2 } else { 0 } + 2 + base;
+    let mut at = iloc.start + 6 + id;
+    let mut table = b.get(iloc.start..at)?.to_vec();
+    for _ in 0..number(b, iloc.start + 6, id)? {
+        table.extend(b.get(at..at + fixed)?);
+        let count = number(b, at + fixed, 2)?;
+        at += fixed + 2;
+        let mut extents: Vec<(usize, usize)> = Vec::new();
+        for _ in 0..count {
+            let (start, len) = (number(b, at, offset)?, number(b, at + offset, length)?);
+            at += offset + length;
+            match extents.last_mut() {
+                // A length of 0 means "to the end".
+                Some(last) if last.1 > 0 && len > 0 && last.0.checked_add(last.1)? == start => last.1 += len,
+                _ => extents.push((start, len)),
+            }
+        }
+        table.extend((extents.len() as u16).to_be_bytes());
+        for (start, len) in extents {
+            table.extend(start.to_be_bytes().get(8usize.checked_sub(offset)?..)?);
+            table.extend(len.to_be_bytes().get(8usize.checked_sub(length)?..)?);
+        }
+    }
+    // What is left becomes a "free" box, which readers skip.
+    let spare = iloc.len().checked_sub(table.len()).filter(|n| *n >= 8)?;
+    let mut copy = b.to_vec();
+    copy[iloc.start - 8..iloc.start - 4].copy_from_slice(&(table.len() as u32 + 8).to_be_bytes());
+    copy[iloc.start..iloc.start + table.len()].copy_from_slice(&table);
+    let free = &mut copy[iloc.end - spare..iloc.end];
+    free.fill(0);
+    free[..4].copy_from_slice(&(spare as u32).to_be_bytes());
+    free[4..8].copy_from_slice(b"free");
+    Some(copy)
+}
+
 /// Items associated with any of the given properties.
 fn items_with(b: &[u8], ipma: Range<usize>, wanted: &[usize]) -> Option<Vec<usize>> {
     let id_len = if number(b, ipma.start, 1)? > 0 { 4 } else { 2 };
@@ -104,4 +153,44 @@ pub fn merge(color: &DynamicImage, alpha: &DynamicImage) -> DynamicImage {
         p.0[3] = a.0[0];
     }
     DynamicImage::ImageRgba8(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ffmpeg::Ffmpeg;
+    use bypdf_core::JobCtx;
+
+    #[test]
+    fn avif_with_exif_opens_in_ffmpeg_and_keeps_it() {
+        let px = vec![rgb::RGB8::new(200, 40, 40); 64 * 32];
+        let tiff = b"II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x01\0\0\0\0\0\0\0";
+        let raw =
+            ravif::Encoder::new().with_exif(&tiff[..]).encode_rgb(ravif::Img::new(&px, 64, 32)).unwrap().avif_file;
+        let joined = join_extents(&raw).expect("the encoder splits the EXIF");
+        assert_eq!(joined.len(), raw.len());
+        assert!(join_extents(&joined).is_none());
+        let exif = exif::Reader::new().read_from_container(&mut std::io::Cursor::new(&joined)).unwrap();
+        assert_eq!(exif.buf(), tiff);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.avif");
+        std::fs::write(&path, joined).unwrap();
+        let png = Ffmpeg::default().decode_still(&path, false, &JobCtx::silent()).unwrap();
+        assert_eq!(image::load_from_memory(&png).unwrap().width(), 64);
+    }
+
+    #[test]
+    fn damaged_files_do_not_panic() {
+        let px = vec![rgb::RGB8::new(1, 2, 3); 64];
+        let raw =
+            ravif::Encoder::new().with_exif(vec![7u8; 20]).encode_rgb(ravif::Img::new(&px, 8, 8)).unwrap().avif_file;
+        for at in 0..raw.len().min(400) {
+            let _ = join_extents(&raw[..at]);
+            for value in [0, 1, 0x7f, 0xff] {
+                let mut bad = raw.clone();
+                bad[at] = value;
+                let _ = join_extents(&bad);
+            }
+        }
+    }
 }
