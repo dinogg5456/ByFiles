@@ -2,6 +2,7 @@ pub mod app;
 pub mod cli;
 mod commands;
 mod diagnostics;
+pub mod office;
 pub mod queue;
 
 use app::App;
@@ -84,6 +85,20 @@ pub fn run() {
             commands::inspect_paths,
             commands::enqueue,
             commands::enqueue_pdf_tool,
+            commands::enqueue_office_tool,
+            commands::sheet_info,
+            commands::compare_sheets,
+            commands::count_matches,
+            commands::template_text,
+            commands::viewable,
+            commands::learn_field,
+            commands::extract_fields,
+            commands::save_table,
+            commands::extract_templates_list,
+            commands::extract_template_save,
+            commands::extract_template_delete,
+            commands::name_facts,
+            commands::rename_files,
             commands::list_jobs,
             commands::cancel_job,
             commands::retry_job,
@@ -119,6 +134,7 @@ pub fn run() {
                 && let Some(app) = handle.try_state::<Arc<App>>()
             {
                 app.queue().shutdown(Duration::from_secs(5));
+                app.viewables.clear();
             }
         });
 }

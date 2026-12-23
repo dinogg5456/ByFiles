@@ -1,5 +1,6 @@
 //! Job queue: a fixed pool of threads, of which at most `limit` work at once.
-use byfiles_core::{ConvertError, ConvertJob, JobCtx, PdfTool, PdfToolRequest, Result};
+use crate::office;
+use byfiles_core::{ConvertError, ConvertJob, JobCtx, OfficeToolRequest, PdfTool, PdfToolRequest, Result};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -43,6 +44,7 @@ pub struct Job {
 pub enum Work {
     Convert(ConvertJob),
     Tool { request: PdfToolRequest, output_dir: PathBuf },
+    Office { request: OfficeToolRequest, output_dir: PathBuf },
 }
 
 impl Work {
@@ -50,6 +52,10 @@ impl Work {
         let (inputs, from, to, tool) = match self {
             Work::Convert(j) => (vec![j.input.clone()], j.from, j.to, None),
             Work::Tool { request, .. } => (request.inputs.clone(), "pdf", "pdf", Some(tool_kind(&request.tool))),
+            Work::Office { request, .. } => {
+                let (from, to) = office::formats(request);
+                (request.inputs.clone(), from, to, Some(office::kind(&request.tool).into()))
+            }
         };
         let name =
             inputs.first().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -74,6 +80,7 @@ impl Work {
         match self {
             Work::Convert(j) => j.options.password = Some(password),
             Work::Tool { request, .. } => request.password = Some(password),
+            Work::Office { .. } => {}
         }
     }
 }

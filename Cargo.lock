@@ -672,6 +672,7 @@ dependencies = [
  "byfiles-core",
  "quick-xml 0.43.0",
  "tempfile",
+ "unicode-normalization",
  "zip",
 ]
 

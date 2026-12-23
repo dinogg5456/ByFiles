@@ -48,7 +48,8 @@ export function JobActions({ job }: { job: Job }) {
       </>
     );
   }
-  if (job.errorCode === "password")
+  // The Word and Excel tools do not open protected files, so asking would lead nowhere.
+  if (job.errorCode === "password" && !(job.tool && job.tool in t.office.jobs))
     return (
       <>
         <Button kind="main" icon={KeyRound} onClick={() => setAsking(true)}>

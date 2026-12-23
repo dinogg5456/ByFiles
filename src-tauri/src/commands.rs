@@ -1,12 +1,14 @@
 use crate::app::{App, WorkRequest};
+use crate::office::{Rename, Renamed, rename};
 use crate::queue::{Job, Work};
 use base64::Engine as _;
 use byfiles_core::{
-    ConvertError, ConvertOptions, EngineStatus, FORMATS, Family, FormatInfo, PdfInfo, PdfToolRequest, Route,
-    detect_format,
+    Area, CompareOptions, CompareReport, ConvertError, ConvertOptions, EngineStatus, ExtractField, ExtractedValue,
+    FORMATS, Family, FieldKind, FormatInfo, JobCtx, LearnedField, NameFacts, OfficeToolRequest, PdfInfo,
+    PdfToolRequest, ReplaceCount, ReplaceRule, Route, SheetInfo, detect_format,
 };
-use byfiles_system::{HistoryItem, Profile, Settings, WatchRule};
-use serde::Serialize;
+use byfiles_system::{ExtractTemplate, HistoryItem, Profile, Settings, WatchRule};
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tauri::{AppHandle, State};
@@ -124,6 +126,133 @@ pub async fn enqueue_pdf_tool(app: Shared<'_>, request: PdfToolRequest, output_d
     let output_dir = app.output_dir(output_dir, first)?;
     let mut jobs = app.queue().push(vec![Work::Tool { request, output_dir }], None);
     Ok(jobs.remove(0))
+}
+
+#[tauri::command]
+pub async fn enqueue_office_tool(app: Shared<'_>, request: OfficeToolRequest, output_dir: Option<PathBuf>) -> Api<Job> {
+    let first = request.inputs.first().ok_or_else(|| ConvertError::InvalidOption("no input files".into()))?;
+    let output_dir = app.output_dir(output_dir, first)?;
+    let mut jobs = app.queue().push(vec![Work::Office { request, output_dir }], None);
+    Ok(jobs.remove(0))
+}
+
+#[tauri::command]
+pub async fn sheet_info(path: PathBuf) -> Api<Vec<SheetInfo>> {
+    blocking(move || byfiles_data::tools::sheet_info(&path, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn compare_sheets(before: PathBuf, after: PathBuf, options: CompareOptions) -> Api<CompareReport> {
+    blocking(move || byfiles_data::tools::compare(&before, &after, &options, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn count_matches(path: PathBuf, rules: Vec<ReplaceRule>) -> Api<ReplaceCount> {
+    blocking(move || byfiles_office::count_matches(&path, &rules, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn template_text(path: PathBuf) -> Api<Vec<String>> {
+    blocking(move || byfiles_office::template_text(&path)).await
+}
+
+#[tauri::command]
+pub async fn viewable(app: Shared<'_>, path: PathBuf) -> Api<PathBuf> {
+    let app = app.inner().clone();
+    blocking(move || app.viewables.get(&app.registry, &path, None, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn learn_field(app: Shared<'_>, path: PathBuf, area: Area, password: Option<String>) -> Api<LearnedField> {
+    let app = app.inner().clone();
+    blocking(move || byfiles_docs::learn_field(&app.docs, &path, area, password.as_deref(), &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn extract_fields(
+    app: Shared<'_>,
+    path: PathBuf,
+    fields: Vec<ExtractField>,
+    password: Option<String>,
+) -> Api<Vec<ExtractedValue>> {
+    let app = app.inner().clone();
+    blocking(move || {
+        let (ctx, password) = (JobCtx::silent(), password.as_deref());
+        let path = app.viewables.get(&app.registry, &path, password, &ctx)?;
+        byfiles_docs::extract_fields(&app.docs, &path, &fields, password, &ctx)
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+pub struct TableColumn {
+    name: String,
+    kind: FieldKind,
+}
+
+#[tauri::command]
+pub async fn save_table(
+    app: Shared<'_>,
+    name: String,
+    columns: Vec<TableColumn>,
+    rows: Vec<Vec<String>>,
+    output_dir: PathBuf,
+) -> Api<Vec<PathBuf>> {
+    let app = app.inner().clone();
+    blocking(move || {
+        let columns: Vec<_> = columns.into_iter().map(|c| (c.name, c.kind)).collect();
+        let made = byfiles_data::tools::write_table(&name, &columns, &rows, &output_dir, &JobCtx::silent())?;
+        app.ignore_in_watches(&made);
+        Ok(made)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn extract_templates_list(app: Shared<'_>) -> Api<Vec<ExtractTemplate>> {
+    Ok(app.store.extract_templates()?)
+}
+
+#[tauri::command]
+pub async fn extract_template_save(app: Shared<'_>, template: ExtractTemplate) -> Api<()> {
+    Ok(app.store.save_extract_template(&template)?)
+}
+
+#[tauri::command]
+pub async fn extract_template_delete(app: Shared<'_>, id: String) -> Api<()> {
+    Ok(app.store.delete_extract_template(&id)?)
+}
+
+#[tauri::command]
+pub async fn name_facts(app: Shared<'_>, path: PathBuf, password: Option<String>) -> Api<NameFacts> {
+    let app = app.inner().clone();
+    blocking(move || {
+        let (ctx, password) = (JobCtx::silent(), password.as_deref());
+        match byfiles_docs::name_facts(&app.docs, &path, password, &ctx) {
+            Err(ConvertError::Unsupported(_)) => {
+                let path = app.viewables.get(&app.registry, &path, password, &ctx)?;
+                byfiles_docs::name_facts(&app.docs, &path, password, &ctx)
+            }
+            other => other,
+        }
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn rename_files(app: Shared<'_>, items: Vec<Rename>) -> Api<Vec<Renamed<ApiError>>> {
+    let app = app.inner().clone();
+    blocking(move || {
+        let done = items.iter().map(|item| match rename(item) {
+            Ok(to) => {
+                app.ignore_in_watches(std::slice::from_ref(&to));
+                Renamed { from: item.path.clone(), to: Some(to), error: None }
+            }
+            Err(e) => Renamed { from: item.path.clone(), to: None, error: Some(e.into()) },
+        });
+        Ok(done.collect())
+    })
+    .await
 }
 
 #[tauri::command]

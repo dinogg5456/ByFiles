@@ -1,4 +1,5 @@
 //! Application state: engines, queue, storage and watched folders.
+use crate::office::{self, Viewables};
 use crate::queue::{Host, Job, JobState, Queue, Work};
 use byfiles_core::{ConvertError, ConvertJob, ConvertOptions, JobCtx, Registry, Result, detect_format, format_by_id};
 use byfiles_docs::DocsConfig;
@@ -15,6 +16,7 @@ pub struct App {
     pub registry: Registry,
     pub docs: DocsConfig,
     pub store: Store,
+    pub viewables: Viewables,
     queue: OnceLock<Queue>,
     watcher: OnceLock<Watcher>,
     startup_files: Mutex<Vec<PathBuf>>,
@@ -39,6 +41,7 @@ impl App {
             registry: registry(docs(), resources),
             docs: docs(),
             store: Store::open(data_dir)?,
+            viewables: Viewables::default(),
             queue: OnceLock::new(),
             watcher: OnceLock::new(),
             startup_files: Mutex::new(startup_files),
@@ -65,6 +68,13 @@ impl App {
             w.set_rules(rules);
         }
         Ok(())
+    }
+
+    /// So that a watched folder does not take our own files for new ones.
+    pub fn ignore_in_watches(&self, paths: &[PathBuf]) {
+        if let Some(w) = self.watcher.get() {
+            w.ignore(paths);
+        }
     }
 
     pub fn take_startup_files(&self) -> Vec<PathBuf> {
@@ -132,10 +142,9 @@ impl Host for Desktop {
         let outputs = match work {
             Work::Convert(job) => self.app.registry.convert(job, ctx)?,
             Work::Tool { request, output_dir } => byfiles_docs::run_pdf_tool(&self.app.docs, request, output_dir, ctx)?,
+            Work::Office { request, output_dir } => office::run(&self.app.registry, request, output_dir, ctx)?,
         };
-        if let Some(w) = self.app.watcher.get() {
-            w.ignore(&outputs);
-        }
+        self.app.ignore_in_watches(&outputs);
         Ok(outputs)
     }
 

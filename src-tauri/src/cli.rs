@@ -1,7 +1,8 @@
 //! `byfiles-cli`: the same engines without a window, for scripts.
 use crate::app::registry;
 use byfiles_core::{
-    ConvertError, ConvertJob, ConvertOptions, FORMATS, JobCtx, OcrMode, PdfTool, PdfToolRequest, Registry, Result,
+    CompareOptions, ConvertError, ConvertJob, ConvertOptions, FORMATS, FillField, FillOutput, JobCtx, MergeMode,
+    OcrMode, OfficeTool, OfficeToolRequest, PdfTool, PdfToolRequest, Registry, ReplaceRule, Result, SplitBy, TextStyle,
     detect_format, format_by_id,
 };
 use byfiles_docs::DocsConfig;
@@ -58,6 +59,77 @@ enum Command {
         #[command(flatten)]
         output: Output,
     },
+    /// Join spreadsheets into one table
+    JoinSheets {
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        /// Keep every sheet apart, in one workbook
+        #[arg(long)]
+        tabs: bool,
+        /// Add a column with the file each row came from
+        #[arg(long, conflicts_with = "tabs")]
+        source: bool,
+        #[command(flatten)]
+        output: Folder,
+    },
+    /// Split a spreadsheet by sheets, rows or the values of a column
+    SplitSheet {
+        file: PathBuf,
+        /// Rows per file
+        #[arg(long, conflicts_with = "column", value_parser = clap::value_parser!(u32).range(1..))]
+        rows: Option<u32>,
+        /// One file per value of this column
+        #[arg(long)]
+        column: Option<String>,
+        /// Sheet to split by rows or column; the first by default
+        #[arg(long)]
+        sheet: Option<String>,
+        #[command(flatten)]
+        output: Folder,
+    },
+    /// Compare two spreadsheets and write one with the differences coloured
+    Compare {
+        before: PathBuf,
+        after: PathBuf,
+        /// Column that identifies each row
+        #[arg(long)]
+        key: Option<String>,
+        #[command(flatten)]
+        output: Folder,
+    },
+    /// Replace a text in Word, Excel and PowerPoint files. Writes copies
+    Replace {
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        #[arg(short, long)]
+        find: String,
+        #[arg(short, long)]
+        replace: String,
+        #[arg(long)]
+        match_case: bool,
+        #[arg(long)]
+        whole_word: bool,
+        #[command(flatten)]
+        output: Folder,
+    },
+    /// Make one document per row of a list from a Word template
+    Fill {
+        template: PathBuf,
+        #[arg(short, long)]
+        list: PathBuf,
+        /// Text of the template and the column that takes its place, such as "{{Name}}=Name". Repeatable
+        #[arg(long = "field", required = true, value_parser = field)]
+        fields: Vec<FillField>,
+        #[arg(long)]
+        sheet: Option<String>,
+        /// File names, with columns between braces
+        #[arg(long, default_value = "")]
+        name: String,
+        #[arg(long)]
+        pdf: bool,
+        #[command(flatten)]
+        output: Folder,
+    },
     /// List formats, or the targets of one format
     Formats { from: Option<String> },
     /// Show which conversion engines work on this computer
@@ -76,8 +148,28 @@ struct Output {
 
 impl Output {
     fn dir(&self, input: &Path) -> PathBuf {
-        let parent = input.parent().filter(|p| !p.as_os_str().is_empty());
-        self.out.clone().unwrap_or_else(|| parent.unwrap_or(Path::new(".")).to_path_buf())
+        folder(&self.out, input)
+    }
+}
+
+fn folder(chosen: &Option<PathBuf>, input: &Path) -> PathBuf {
+    let parent = input.parent().filter(|p| !p.as_os_str().is_empty());
+    chosen.clone().unwrap_or_else(|| parent.unwrap_or(Path::new(".")).to_path_buf())
+}
+
+#[derive(Args)]
+struct Folder {
+    /// Output folder; next to the original by default. Existing files are never overwritten
+    #[arg(short, long)]
+    out: Option<PathBuf>,
+}
+
+fn field(text: &str) -> std::result::Result<FillField, String> {
+    match text.rsplit_once('=') {
+        Some((find, column)) if !find.is_empty() && !column.is_empty() => {
+            Ok(FillField { find: find.into(), column: column.into() })
+        }
+        _ => Err("use TEXT=COLUMN".into()),
     }
 }
 
@@ -135,6 +227,34 @@ impl Tools {
                 let tool = PdfTool::Compress { quality };
                 self.pdf(vec![f.to_path_buf()], tool, output.password.clone(), &output.dir(f))
             }),
+            Command::JoinSheets { files, tabs, source, output } => {
+                let mode = if tabs { MergeMode::Tabs } else { MergeMode::Stack };
+                self.office(files, OfficeTool::MergeSheets { mode, source_column: source }, &output)
+            }
+            Command::SplitSheet { file, rows, column, sheet, output } => {
+                let split = match (rows, column) {
+                    (Some(count), _) => SplitBy::Rows { count, sheet },
+                    (_, Some(column)) => SplitBy::Column { column, sheet },
+                    _ => SplitBy::Sheets,
+                };
+                self.office(vec![file], OfficeTool::SplitSheet { split }, &output)
+            }
+            Command::Compare { before, after, key, output } => {
+                let options = CompareOptions { key, ..Default::default() };
+                self.office(vec![before, after], OfficeTool::CompareSheets { options }, &output)
+            }
+            Command::Replace { files, find, replace, match_case, whole_word, output } => {
+                let rules = vec![ReplaceRule { find, replace, match_case, whole_word }];
+                let one = |f: PathBuf| self.office(vec![f], OfficeTool::ReplaceText { rules: rules.clone() }, &output);
+                // All of them, even after a failure.
+                files.into_iter().map(one).filter(|ok| !ok).count() == 0
+            }
+            Command::Fill { template, list, fields, sheet, name, pdf, output } => {
+                let format = if pdf { FillOutput::Pdf } else { FillOutput::Docx };
+                let style = TextStyle::default();
+                let tool = OfficeTool::FillTemplate { list, sheet, fields, name_pattern: name, output: format, style };
+                self.office(vec![template], tool, &output)
+            }
             Command::Formats { from } => self.formats(from.as_deref()),
             Command::Doctor => {
                 for e in self.registry.status() {
@@ -167,6 +287,16 @@ impl Tools {
         let inputs = inputs.iter().map(std::path::absolute).collect::<std::io::Result<_>>()?;
         let request = PdfToolRequest { inputs, tool, password, passwords: Vec::new() };
         byfiles_docs::run_pdf_tool(&self.docs, &request, &std::path::absolute(output_dir)?, &self.ctx)
+    }
+
+    fn office(&self, inputs: Vec<PathBuf>, tool: OfficeTool, output: &Folder) -> bool {
+        let first = inputs[0].clone();
+        let run = || {
+            let inputs = inputs.iter().map(std::path::absolute).collect::<std::io::Result<_>>()?;
+            let dir = std::path::absolute(folder(&output.out, &first))?;
+            crate::office::run(&self.registry, &OfficeToolRequest { inputs, tool }, &dir, &self.ctx)
+        };
+        report(&first, run())
     }
 
     fn formats(&self, from: Option<&str>) -> bool {
@@ -223,6 +353,10 @@ mod tests {
         Cli::command().debug_assert();
         assert!(Cli::try_parse_from(["byfiles-cli", "merge", "one.pdf"]).is_err());
         assert!(Cli::try_parse_from(["byfiles-cli", "convert", "a.md", "--to", "pdf", "-q", "0"]).is_err());
+        assert!(
+            Cli::try_parse_from(["byfiles-cli", "fill", "a.docx", "-l", "a.csv", "--field", "sin columna"]).is_err()
+        );
+        assert_eq!(field("{{a=b}}=Nombre").unwrap(), FillField { find: "{{a=b}}".into(), column: "Nombre".into() });
     }
 
     #[test]
