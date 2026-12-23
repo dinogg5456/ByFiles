@@ -381,8 +381,10 @@ mod tests {
     fn survives_panics_and_retries_with_password() {
         let (q, _, rx) = setup(1);
         let ids: Vec<_> = q.push(vec![work("panic"), work("locked")], None).iter().map(|j| j.id).collect();
-        assert_eq!(next(&rx).0.error_code, Some("failed"));
-        assert_eq!(next(&rx).0.error_code, Some("password"));
+        // Another worker may report the second job before the first one.
+        let mut failed = [next(&rx).0, next(&rx).0];
+        failed.sort_by_key(|j| j.id);
+        assert_eq!(failed.map(|j| j.error_code), [Some("failed"), Some("password")]);
         q.retry(ids[1], Some("x".into()));
         let job = next(&rx).0;
         assert_eq!((job.state, job.error_code), (JobState::Done, None));
