@@ -94,7 +94,8 @@ impl Fill<'_> {
             return Err(ConvertError::InvalidOption(format!("{} rows", table.rows.len())));
         }
         let column = |name: &str| {
-            let found = table.columns.iter().position(|c| c == name);
+            let same = |c: &String| c.trim().to_lowercase() == name.trim().to_lowercase();
+            let found = table.columns.iter().position(|c| c == name).or_else(|| table.columns.iter().position(same));
             found.ok_or_else(|| ConvertError::InvalidOption(format!("unknown column {name}")))
         };
         let fields: Vec<(&str, usize)> =

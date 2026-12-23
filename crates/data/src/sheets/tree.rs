@@ -47,6 +47,7 @@ fn to_value(cell: Cell) -> Value {
         Cell::Empty => Value::Null,
         Cell::Text(s) | Cell::Date(s) => Value::String(s),
         Cell::Bool(b) => Value::Bool(b),
+        Cell::Formatted(cell, _) => to_value(*cell),
         Cell::Number(n) if n.fract() == 0.0 && n.abs() <= MAX_EXACT => Value::Number((n as i64).into()),
         Cell::Number(n) => Number::from_f64(n).map_or(Value::Null, Value::Number),
     }

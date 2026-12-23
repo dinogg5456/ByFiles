@@ -1,11 +1,40 @@
 //! Decides which CSV and XML texts are numbers. A wrong guess destroys data, so when in doubt a
 //! value stays text: codes with leading zeros, long digit strings, "1-2", "1E5" or "+34 600".
-use super::table::Cell;
+use super::table::{Cell, NumFormat};
+use std::sync::Arc;
 
 /// Excel and JSON readers keep 15 significant digits.
 const MAX_DIGITS: usize = 15;
 
 pub fn infer(rows: &mut [Vec<Cell>], decimal_comma_allowed: bool) {
+    infer_with(rows, decimal_comma_allowed, |_, n| Cell::Number(n), |_| None);
+}
+
+/// For the tools: "12.50" keeps its last zero as a format, and ISO dates become dates.
+pub fn infer_shown(rows: &mut [Vec<Cell>], decimal_comma_allowed: bool) {
+    let formats: Vec<_> =
+        (0..=MAX_DIGITS).map(|d| Arc::new(NumFormat { code: format!("0.{:0d$}", 0), builtin: None })).collect();
+    let number = |text: &str, n| match text.rsplit_once(['.', ',']) {
+        Some((_, decimals)) if decimals.ends_with('0') && decimals.len() <= MAX_DIGITS => {
+            Cell::Formatted(Box::new(Cell::Number(n)), formats[decimals.len()].clone())
+        }
+        _ => Cell::Number(n),
+    };
+    infer_with(rows, decimal_comma_allowed, number, |text| is_iso_date(text).then(|| Cell::Date(text.into())));
+}
+
+pub fn is_iso_date(text: &str) -> bool {
+    let shape = text.len() == 10
+        && text.bytes().enumerate().all(|(i, b)| if i == 4 || i == 7 { b == b'-' } else { b.is_ascii_digit() });
+    shape && text.parse::<chrono::NaiveDate>().is_ok()
+}
+
+fn infer_with(
+    rows: &mut [Vec<Cell>],
+    decimal_comma_allowed: bool,
+    number: impl Fn(&str, f64) -> Cell,
+    other: impl Fn(&str) -> Option<Cell>,
+) {
     let comma = decimal_comma_allowed && uses_decimal_comma(rows);
     let width = rows.iter().map(Vec::len).max().unwrap_or(0);
     // One "00123" means the whole column holds codes, even where "123" would pass for a number.
@@ -21,9 +50,9 @@ pub fn infer(rows: &mut [Vec<Cell>], decimal_comma_allowed: bool) {
         for (cell, code) in row.iter_mut().zip(&codes) {
             if let Cell::Text(text) = cell
                 && !code
-                && let Some(n) = parse_number(text, comma)
+                && let Some(typed) = parse_number(text, comma).map(|n| number(text, n)).or_else(|| other(text))
             {
-                *cell = Cell::Number(n);
+                *cell = typed;
             }
         }
     }
