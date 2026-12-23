@@ -9,8 +9,8 @@ mod show;
 use crate::sheets::table::{Cell, MAX_EXACT, NumFormat, Sheet};
 use crate::sheets::{Span, csv_io, infer, xlsx_out};
 use byfiles_core::{
-    CompareOptions, CompareReport, ConvertError, FieldKind, JobCtx, MergeMode, OutputPlan, Result, SheetInfo, SplitBy,
-    TextStyle,
+    CompareOptions, CompareReport, ConvertError, DateStyle, FieldKind, JobCtx, MergeMode, OutputPlan, Result,
+    SheetInfo, SplitBy, TextStyle,
 };
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -37,7 +37,7 @@ pub fn sheet_info(path: &Path, ctx: &JobCtx) -> Result<Vec<SheetInfo>> {
                 .rows
                 .iter()
                 .take(SAMPLE)
-                .map(|r| texts(r, table.columns.len(), TextStyle::default()))
+                .map(|r| texts(r, table.columns.len(), TextStyle { date: DateStyle::Iso, decimal_comma: false }))
                 .collect(),
             name: table.name,
             columns: table.columns,

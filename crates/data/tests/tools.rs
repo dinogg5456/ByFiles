@@ -468,7 +468,7 @@ fn info_and_text() {
     let info = sheet_info(&book, &quiet()).unwrap();
     assert_eq!((info.len(), info[0].rows, info[0].sample.len(), info[1].rows), (2, 6, 5, 0));
     assert_eq!(info[0].columns, ["Nombre", "Fecha", "Total", "IVA", "CP", "Columna F", "Nombre (2)"]);
-    assert_eq!(info[0].sample[0], ["Ana", "31/12/2026", "1234.50", "21%", "00812", "0.3", "3"]);
+    assert_eq!(info[0].sample[0], ["Ana", "2026-12-31", "1234.50", "21%", "00812", "0.3", "3"]);
 
     let read = |date, decimal_comma| read_text(&book, None, TextStyle { date, decimal_comma }, &quiet()).unwrap();
     let table = read(DateStyle::Long, true);

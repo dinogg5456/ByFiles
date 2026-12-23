@@ -113,7 +113,7 @@ pub struct SheetInfo {
     pub columns: Vec<String>,
     /// Without the header.
     pub rows: u32,
-    /// The first rows as text, at most 5.
+    /// The first rows as text, at most 5. Dates as 2026-12-31 and decimals with a point.
     pub sample: Vec<Vec<String>>,
 }
 
