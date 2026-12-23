@@ -1,92 +1,322 @@
-<p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="112" alt="Icono de ByPDF">
-</p>
+ <div align="center">
 
-<h1 align="center">ByPDF</h1>
+<img src="src-tauri/icons/128x128@2x.png" width="116" alt="ByPDF">
 
-<p align="center">
-  Convierte documentos, imágenes, audio y video en tu PC con Windows, sin subir nada a internet.<br>
-  Un producto de <strong>ByLabs</strong>. <a href="README.en.md">Read this in English</a>.
-</p>
+# ByPDF
 
-![Pantalla para convertir archivos](docs/images/convertir.png)
+### Todos tus archivos. Todas tus herramientas. Un solo lugar.
 
-## Qué hace
+Convierte documentos, imágenes, audio y video directamente en tu PC con Windows. Sin subir archivos a internet, sin cuentas y sin complicaciones.
 
-**Convierte 341 combinaciones de formatos.** Las más usadas son PDF a Word, Word a PDF, PDF a Excel, HEIC a JPG y MP4 a MP3.
+**Desarrollado por ByLabs.**
 
-| Tipo | Formatos |
-|---|---|
-| Documentos | PDF, Word, RTF, ODT, EPUB, HTML, Markdown, texto |
-| Hojas y datos | Excel, ODS, CSV, JSON, XML, YAML |
+<br>
+
+[![Windows](https://img.shields.io/badge/WINDOWS-10%20%2F%2011-181818?style=flat-square&logo=windows&logoColor=white)](#instalación)
+[![Rust](https://img.shields.io/badge/BUILT%20WITH-RUST-181818?style=flat-square&logo=rust&logoColor=CE6842)](https://www.rust-lang.org/)
+[![Tauri](https://img.shields.io/badge/POWERED%20BY-TAURI-181818?style=flat-square&logo=tauri&logoColor=FFC131)](https://tauri.app/)
+[![MIT](https://img.shields.io/badge/LICENSE-MIT-181818?style=flat-square)](LICENSE)
+
+<br>
+
+[**Descargar ByPDF**](../../releases) · [**Ver funcionalidades**](#funcionalidades) · [**English version**](README.en.md)
+
+<br><br>
+
+<img src="docs/images/convertir.png" width="100%" alt="Interfaz principal de ByPDF">
+
+<sub>Una experiencia de conversión diseñada para trabajar desde tu escritorio.</sub>
+
+</div>
+
+---
+
+## Una nueva forma de trabajar con tus archivos.
+
+Convertir archivos no debería significar abrir varias páginas web, subir documentos privados o instalar herramientas diferentes para cada tarea.
+
+**ByPDF reúne todo en una aplicación de escritorio.**
+
+Desde conversiones entre formatos hasta herramientas avanzadas para PDF, OCR y automatización de carpetas. Todo desde tu equipo.
+
+## Funcionalidades
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 341 combinaciones de formatos
+
+Convierte entre una amplia variedad de formatos de documentos, hojas de cálculo, imágenes, audio, video y archivos comprimidos.
+
+**Desde PDF hasta MP4, desde HEIC hasta JPG.**
+
+</td>
+<td width="50%" valign="top">
+
+### 15 herramientas PDF
+
+Un conjunto de herramientas para trabajar con documentos:
+
+- Unir y dividir.
+- Ordenar y girar páginas.
+- Reducir tamaño.
+- Convertir imágenes a PDF.
+- Extraer imágenes.
+- Marcas de agua y numeración.
+- Firmar y recortar.
+- Consultar propiedades.
+- Tachar información.
+- Añadir y quitar contraseñas.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### OCR integrado
+
+Reconoce texto en fotografías y documentos escaneados.
+
+Convierte tus escaneos en PDF buscables, documentos Word o texto utilizando los idiomas OCR instalados en Windows.
+
+</td>
+<td width="50%" valign="top">
+
+### Automatización
+
+Deja que ByPDF se encargue de las tareas repetitivas:
+
+- Supervisión de carpetas.
+- Conversión automática de archivos nuevos.
+- Perfiles de conversión guardados.
+- Integración con el Explorador de Windows.
+
+</td>
+</tr>
+</table>
+
+## Formatos compatibles
+
+ByPDF ofrece 341 combinaciones de conversión entre los formatos compatibles.
+
+| Categoría | Formatos |
+|:---|:---|
+| Documentos | PDF, Word, RTF, ODT, EPUB, HTML, Markdown, TXT |
+| Hojas de cálculo y datos | Excel, ODS, CSV, JSON, XML, YAML |
 | Presentaciones | PowerPoint, ODP |
 | Imágenes | JPG, PNG, WebP, AVIF, HEIC, TIFF, GIF, BMP, ICO, SVG |
 | Audio y video | MP3, WAV, FLAC, AAC, OGG, MP4, MKV, MOV, WebM, AVI |
-| Comprimidos | ZIP, 7Z, TAR, TAR.GZ, RAR (solo lectura) |
+| Archivos comprimidos | ZIP, 7Z, TAR, TAR.GZ, RAR (solo lectura) |
 
-**Trae 15 herramientas PDF.** Unir, dividir, ordenar, girar, reducir tamaño, imágenes a PDF, extraer imágenes, marca de agua, numerar, firmar, recortar, propiedades, tachar, poner contraseña y quitarla.
+## Explora ByPDF
 
-**Lee escaneos.** Convierte fotos y documentos escaneados en PDF buscable, Word o texto con el OCR de Windows.
+<div align="center">
 
-**Trabaja sola.** Vigila carpetas y convierte lo que llegue, guarda perfiles y añade "Convertir con ByPDF" al Explorador.
+### Conversión de archivos
 
-![Lista de archivos lista para convertir](docs/images/archivos.png)
+<img src="docs/images/convertir.png" width="100%" alt="Pantalla de conversión de ByPDF">
 
-![Herramientas PDF, con Tachar abierta](docs/images/herramientas.png)
+<sub>Selecciona tus archivos, configura el formato de salida y realiza tus conversiones.</sub>
 
-## Privacidad
+<br><br>
 
-- Todo se procesa en tu equipo. No hay cuentas, telemetría ni descargas en segundo plano.
-- El archivo original no se modifica y ningún resultado sobrescribe otro archivo.
-- Las contraseñas no se guardan. El registro de errores no incluye nombres de archivos.
-- **Tachar** convierte en imagen las páginas marcadas, para que el texto tapado no se pueda recuperar.
+### Gestión de archivos
 
-## Instalar
+<img src="docs/images/archivos.png" width="100%" alt="Lista de archivos preparados para convertir">
 
-Descarga el instalador desde **Releases** y ábrelo. No necesita permisos de administrador. Funciona en Windows 10 y 11 de 64 bits.
+<sub>Organiza y administra los archivos que vas a procesar.</sub>
 
-El instalador todavía no lleva firma digital, así que Windows puede mostrar un aviso de SmartScreen. Puedes comparar el archivo con `SHA256SUMS.txt`.
+<br><br>
 
-Con Microsoft Office instalado, los documentos de Word, Excel y PowerPoint conservan mejor su aspecto. LibreOffice sirve de alternativa. Sin ninguno de los dos, ByPDF usa su propio motor, que mantiene el contenido y el formato básico.
+### Herramientas PDF
 
-## Desde la terminal
+<img src="docs/images/herramientas.png" width="100%" alt="Herramientas PDF de ByPDF">
 
-`bypdf-cli.exe` queda en la carpeta de instalación.
+<sub>Herramientas integradas para editar, organizar y proteger tus documentos.</sub>
+
+</div>
+
+## Privacidad desde el diseño.
+
+Tus documentos pueden contener información personal, académica o empresarial. Por eso ByPDF está diseñado para procesarlos directamente en tu computadora.
+
+| Principio | Implementación |
+|:---|:---|
+| Procesamiento local | Los archivos se procesan en tu equipo. |
+| Sin cuentas | No necesitas registrarte. |
+| Sin telemetría | No recopila estadísticas de uso. |
+| Sin descargas en segundo plano | No realiza descargas automáticas en segundo plano. |
+| Archivos originales | Nunca se modifican. |
+| Resultados | Nunca sobrescriben otros archivos. |
+| Contraseñas | No se almacenan. |
+| Registros de errores | No incluyen nombres de archivos. |
+
+### Protección de información confidencial
+
+La herramienta **Tachar** rasteriza las páginas marcadas, evitando que el texto cubierto pueda recuperarse como texto seleccionable del documento original.
+
+Para información sensible, utiliza esta herramienta en lugar de simplemente ocultar los márgenes con Recortar.
+
+## Más allá de la interfaz gráfica.
+
+ByPDF también incluye `bypdf-cli.exe`, una herramienta de línea de comandos para automatizar conversiones y operaciones con documentos.
+
+### Ejemplos de uso
 
 ```powershell
+# Convertir Word a PDF
 bypdf-cli convert informe.docx --to pdf
+
+# Convertir varias imágenes HEIC a JPG
 bypdf-cli convert *.heic --to jpg --quality 85 --out fotos
+
+# Unir documentos PDF
 bypdf-cli merge portada.pdf informe.pdf --out final
+
+# Consultar formatos disponibles
 bypdf-cli formats pdf
+
+# Diagnosticar el entorno
 bypdf-cli doctor
 ```
 
-Escribe la ruta de cada resultado en una línea y termina con código 1 si algo falla. La contraseña de un PDF se pasa mejor en la variable `BYPDF_PASSWORD`.
+### Diseñado para automatización
+
+- Los resultados se imprimen con una ruta por línea.
+- Devuelve el código de salida `1` cuando una operación falla.
+- Permite proporcionar contraseñas mediante la variable de entorno `BYPDF_PASSWORD`.
+
+## Instalación
+
+### Requisitos del sistema
+
+| Requisito | Compatibilidad |
+|:---|:---|
+| Sistema operativo | Windows 10 / 11 |
+| Arquitectura | 64 bits |
+| Permisos de administrador | No requeridos |
+| Microsoft Office | Recomendado |
+| LibreOffice | Alternativa compatible |
+
+### Descargar
+
+1. Visita la sección [Releases](../../releases).
+2. Descarga el instalador de ByPDF.
+3. Ejecuta el instalador.
+4. Abre ByPDF y comienza a trabajar.
+
+> **Aviso de Windows SmartScreen**
+>
+> El instalador todavía no cuenta con firma digital. Windows puede mostrar una advertencia al ejecutarlo. Puedes verificar la integridad del archivo comparándolo con los valores publicados en `SHA256SUMS.txt`.
+
+### Compatibilidad con documentos de Office
+
+Para obtener los mejores resultados al convertir archivos Word, Excel y PowerPoint, recomendamos tener Microsoft Office instalado.
+
+LibreOffice también funciona como alternativa.
+
+Si ninguno está disponible, ByPDF utiliza su propio motor de conversión, que conserva el contenido y el formato básico.
 
 ## Límites conocidos
 
-- **PDF a Word** reconstruye párrafos, tablas e imágenes. Los diseños muy cargados pueden necesitar retoques.
-- **Firmar** coloca la imagen de tu firma. No es una firma digital con certificado.
-- **Recortar** oculta los bordes, no los borra. Para datos privados usa Tachar.
-- El OCR solo lee los idiomas que tengas instalados en Windows.
+La transparencia también forma parte del producto.
 
-## Compilar
+| Herramienta | Consideración |
+|:---|:---|
+| PDF a Word | Reconstruye párrafos, tablas e imágenes. Diseños complejos pueden requerir ajustes manuales. |
+| Firmar | Inserta una imagen de tu firma. No es una firma digital basada en certificados. |
+| Recortar | Oculta los bordes, pero conserva el contenido subyacente. |
+| OCR | Reconoce únicamente los idiomas instalados en Windows. |
 
-Necesitas Rust, Node 24 y las herramientas de C++ de Visual Studio.
+## Desarrollo y compilación
+
+¿Quieres compilar ByPDF desde el código fuente?
+
+### Requisitos de desarrollo
+
+- Rust.
+- Node.js 24.
+- Herramientas de C++ de Visual Studio.
+- Entorno de desarrollo Windows.
+
+### Compilar desde el repositorio
 
 ```powershell
-.\scripts\fetch-vendor.ps1   # descarga PDFium y FFmpeg y comprueba sus huellas
+# Descargar dependencias de terceros y verificar sus huellas
+.\scripts\fetch-vendor.ps1
+
+# Instalar dependencias
 npm install
-npm run tauri dev            # desarrollo
-npm run tauri build          # instalador en target\release\bundle\nsis
+
+# Iniciar el entorno de desarrollo
+npm run tauri dev
+
+# Generar el instalador
+npm run tauri build
 ```
 
-La estructura del código, las pruebas y cómo añadir un formato están en [CONTRIBUTING.md](CONTRIBUTING.md). Para avisar de un fallo de seguridad, lee [SECURITY.md](SECURITY.md).
+El instalador NSIS se genera en:
+
+```text
+target\release\bundle\nsis
+```
+
+### Documentación para desarrolladores
+
+| Archivo | Contenido |
+|:---|:---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Estructura, pruebas y cómo añadir formatos. |
+| [SECURITY.md](SECURITY.md) | Reporte de vulnerabilidades de seguridad. |
+| [LICENSE](LICENSE) | Condiciones de licencia del código. |
+| [vendor/licenses](vendor/licenses) | Licencias de componentes externos. |
+
+## Tecnologías
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=rust,tauri,ts,js,nodejs&theme=dark" alt="Tecnologías utilizadas">
+
+</div>
+
+ByPDF utiliza:
+
+- **Rust:** lógica principal y procesamiento.
+- **Tauri:** infraestructura de la aplicación de escritorio.
+- **TypeScript:** desarrollo de la interfaz.
+- **Node.js:** herramientas y entorno de construcción.
 
 ## Licencia
 
-El código de ByPDF usa la [licencia MIT](LICENSE). La licencia no cubre el nombre ni el logotipo de ByLabs, que son marcas de ByLabs.
+El código fuente de ByPDF se distribuye bajo la [licencia MIT](LICENSE).
 
-## Programas de terceros
+Esta licencia no concede derechos sobre el nombre ni el logotipo de ByLabs, que son marcas de ByLabs.
 
-ByPDF usa [Tauri](https://tauri.app), [PDFium](https://pdfium.googlesource.com/pdfium/) y [UnRAR](https://www.rarlab.com). Incluye [FFmpeg](https://ffmpeg.org) como programa independiente, con licencia GPLv3. Los textos de las licencias están en [vendor/licenses](vendor/licenses).
+## Componentes de terceros
+
+ByPDF utiliza:
+
+- [Tauri](https://tauri.app/)
+- [PDFium](https://pdfium.googlesource.com/pdfium/)
+- [UnRAR](https://www.rarlab.com/)
+- [FFmpeg](https://ffmpeg.org/), incluido como programa independiente bajo licencia GPLv3.
+
+Las licencias y avisos correspondientes están disponibles en [`vendor/licenses`](vendor/licenses).
+
+---
+
+<div align="center">
+
+<img src="src-tauri/icons/128x128@2x.png" width="64" alt="ByPDF">
+
+# ByPDF
+
+**Tus archivos. Tu equipo. Tu control.**
+
+Un producto de **ByLabs**.
+
+[Descargar](../../releases) · [Código fuente](../../)
+
+<sub>© ByLabs. Todos los derechos reservados.</sub>
+
+</div>
