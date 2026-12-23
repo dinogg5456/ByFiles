@@ -7,6 +7,7 @@ edition = "2024"
 [dependencies]
 byfiles-core = { path = "../core" }
 quick-xml = "0.43"
+unicode-normalization = "0.1"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
