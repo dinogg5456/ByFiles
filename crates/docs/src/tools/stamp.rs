@@ -3,7 +3,7 @@ use super::content::guards;
 use super::font::Font;
 use super::pages::{flatten, rotation};
 use super::{JobCtxPart, bad_pdf};
-use bypdf_core::{ConvertError, Result, WatermarkPosition};
+use byfiles_core::{ConvertError, Result, WatermarkPosition};
 use lopdf::content::{Content, Operation};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary};
 
@@ -155,15 +155,20 @@ pub fn watermark(
         let (x, y) = (a.width / 2.0 - back * cos + down * sin, y - back * sin - down * cos);
         let operations = vec![
             op("cm", numbers(&a.matrix)),
-            op("gs", vec!["BypdfGs".into()]),
+            op("gs", vec!["ByfilesGs".into()]),
             op("rg", numbers(&[0.45, 0.45, 0.45])),
             op("BT", vec![]),
-            op("Tf", vec!["BypdfF".into(), size.into()]),
+            op("Tf", vec!["ByfilesF".into(), size.into()]),
             op("Tm", numbers(&[cos, sin, -sin, cos, x, y])),
             op("Tj", vec![font.encode(&text)]),
             op("ET", vec![]),
         ];
-        draw(pdf, *page, operations, vec![("Font", "BypdfF", font.id.into()), ("ExtGState", "BypdfGs", state.into())])?;
+        draw(
+            pdf,
+            *page,
+            operations,
+            vec![("Font", "ByfilesF", font.id.into()), ("ExtGState", "ByfilesGs", state.into())],
+        )?;
     }
     Ok(())
 }
@@ -189,12 +194,12 @@ pub fn number(pdf: &mut Document, start: u32, format: &str, ctx: &JobCtxPart) ->
             op("cm", numbers(&a.matrix)),
             op("rg", numbers(&[0.2, 0.2, 0.2])),
             op("BT", vec![]),
-            op("Tf", vec!["BypdfF".into(), size.into()]),
+            op("Tf", vec!["ByfilesF".into(), size.into()]),
             op("Td", numbers(&[x, 0.03 * a.height])),
             op("Tj", vec![font.encode(&text)]),
             op("ET", vec![]),
         ];
-        draw(pdf, *page, operations, vec![("Font", "BypdfF", font.id.into())])?;
+        draw(pdf, *page, operations, vec![("Font", "ByfilesF", font.id.into())])?;
     }
     Ok(())
 }

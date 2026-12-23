@@ -1,5 +1,5 @@
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -18,7 +18,7 @@ fn scanned(dir: &Path) -> (PathBuf, image::RgbImage) {
 }
 
 fn ready() -> bool {
-    let ok = bypdf_docs::ocr_languages().iter().any(|l| l.starts_with("es"));
+    let ok = byfiles_docs::ocr_languages().iter().any(|l| l.starts_with("es"));
     if !ok {
         eprintln!("skipped: Windows has no Spanish OCR");
     }

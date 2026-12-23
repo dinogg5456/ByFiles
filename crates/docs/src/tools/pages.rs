@@ -1,7 +1,7 @@
 //! Page tree surgery.
 use super::bad_pdf;
 use crate::util::invalid;
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use lopdf::{Dictionary, Document, Object, ObjectId, dictionary};
 use std::collections::{HashMap, HashSet};
 

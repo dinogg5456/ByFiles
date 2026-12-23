@@ -1,6 +1,6 @@
 //! HEIC/AVIF (and anything else Windows can read) through the Windows Imaging Component.
 use super::source::check_size;
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use image::{DynamicImage, ImageBuffer, RgbImage, RgbaImage};
 use windows::Win32::Graphics::Imaging::*;
 use windows::Win32::System::Com::{

@@ -5,7 +5,7 @@
 //! listing costs a few milliseconds, always tells the truth and covers copies, renames,
 //! downloads and folders that go away and come back in the same way.
 use crate::types::WatchRule;
-use bypdf_core::detect_format;
+use byfiles_core::detect_format;
 use std::collections::{HashMap, HashSet};
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, Metadata, OpenOptions};
@@ -88,7 +88,7 @@ impl Watcher {
         }
     }
 
-    /// Files ByPDF itself has just written, so that no rule converts them again. They count again
+    /// Files ByFiles itself has just written, so that no rule converts them again. They count again
     /// if somebody changes them later.
     pub fn ignore(&self, paths: &[PathBuf]) {
         self.ignored.add(paths);
@@ -340,7 +340,7 @@ fn format_of(name: &OsStr) -> Option<&'static str> {
 fn is_temporary(name: &OsStr) -> bool {
     let name = name.to_string_lossy().to_lowercase();
     let suffixes = [".tmp", ".crdownload", ".part", ".partial", ".download", ".opdownload"];
-    name.starts_with("~$") || name.starts_with(".bypdf-") || suffixes.iter().any(|s| name.ends_with(s))
+    name.starts_with("~$") || name.starts_with(".byfiles-") || suffixes.iter().any(|s| name.ends_with(s))
 }
 
 /// A file already in the target format is never taken: it may be our own output, and there would

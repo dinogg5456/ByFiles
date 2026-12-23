@@ -1,6 +1,6 @@
 //! What is redacted must not be anywhere in the file.
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use image::Rgb;
 use lopdf::{Document, Object, ObjectId, Stream, dictionary, text_string};
@@ -325,7 +325,7 @@ fn damaged_files_do_not_panic() {
         ] {
             if let Ok(out) = tool(&bad, t, &d.path().join("out")) {
                 opened += 1;
-                assert!(bypdf_docs::pdf_info(&cfg(), &out[0], None).unwrap().pages > 0);
+                assert!(byfiles_docs::pdf_info(&cfg(), &out[0], None).unwrap().pages > 0);
             }
         }
     }

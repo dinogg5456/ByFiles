@@ -1,5 +1,5 @@
-use bypdf_core::{ConvertError, ConvertOptions};
-use bypdf_system::{HistoryItem, Language, Profile, Settings, Store, Theme, WatchRule};
+use byfiles_core::{ConvertError, ConvertOptions};
+use byfiles_system::{HistoryItem, Language, Profile, Settings, Store, Theme, WatchRule};
 use serde_json::{Value, json};
 use std::fs;
 use std::path::Path;
@@ -184,7 +184,7 @@ fn old_history_is_dropped() {
 fn values_are_validated() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(dir.path()).unwrap();
-    let invalid = |r: bypdf_core::Result<()>| assert!(matches!(r, Err(ConvertError::InvalidOption(_))), "{r:?}");
+    let invalid = |r: byfiles_core::Result<()>| assert!(matches!(r, Err(ConvertError::InvalidOption(_))), "{r:?}");
     for parallel_jobs in [0, 1000] {
         invalid(store.save_settings(&Settings { parallel_jobs, ..Default::default() }));
     }

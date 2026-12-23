@@ -20,7 +20,7 @@ fn remove_stale_temp() {
     let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
     for entry in entries.flatten() {
         let ours =
-            entry.file_name().to_string_lossy().starts_with("bypdf-") && entry.file_type().is_ok_and(|t| t.is_dir());
+            entry.file_name().to_string_lossy().starts_with("byfiles-") && entry.file_type().is_ok_and(|t| t.is_dir());
         let old = entry
             .metadata()
             .and_then(|m| m.modified())
@@ -49,7 +49,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|tauri_app| {
             diagnostics::log_panics();
-            log::info!("ByPDF {} started", env!("CARGO_PKG_VERSION"));
+            log::info!("ByFiles {} started", env!("CARGO_PKG_VERSION"));
             let handle = tauri_app.handle().clone();
             let files = files_from_args(std::env::args(), std::env::current_dir().unwrap_or_default());
             let app = App::start(
@@ -59,6 +59,11 @@ pub fn run() {
                 files,
             )?;
             tauri_app.manage(app);
+            if let Ok(exe) = std::env::current_exe()
+                && let Err(e) = byfiles_system::migrate_shell_integration(&exe)
+            {
+                log::warn!("the Explorer menu was not migrated: {}", e.code());
+            }
             std::thread::spawn(remove_stale_temp);
             Ok(())
         })
@@ -108,7 +113,7 @@ pub fn run() {
             commands::reveal_path,
         ])
         .build(tauri::generate_context!())
-        .expect("ByPDF could not start")
+        .expect("ByFiles could not start")
         .run(|handle, event| {
             if let RunEvent::Exit = event
                 && let Some(app) = handle.try_state::<Arc<App>>()

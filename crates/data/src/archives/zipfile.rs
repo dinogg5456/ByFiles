@@ -1,5 +1,5 @@
 use super::stage::{Entry, Kind, Meta, Stage, WriteProgress};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use chrono::{DateTime, Datelike, Local, TimeZone, Timelike};
 use std::fs::File;
 use std::io::{self, BufReader, BufWriter};

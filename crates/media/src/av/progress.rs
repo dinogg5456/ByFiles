@@ -1,4 +1,4 @@
-use bypdf_core::JobCtx;
+use byfiles_core::JobCtx;
 
 /// Turns the output of `-progress` into a fraction of the job.
 pub struct Progress<'a> {

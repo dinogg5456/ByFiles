@@ -7,7 +7,7 @@ use crate::DocsConfig;
 use crate::model::*;
 use crate::ocr::{OcrResult, Recognizer};
 use crate::pages::parse_pages;
-use bypdf_core::{ConvertOptions, JobCtx, OcrMode, Result};
+use byfiles_core::{ConvertOptions, JobCtx, OcrMode, Result};
 use image::RgbImage;
 use std::path::Path;
 use std::sync::Arc;

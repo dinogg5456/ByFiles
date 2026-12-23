@@ -1,6 +1,6 @@
 mod common;
 
-use bypdf_core::{ConvertError, ConvertOptions, JobCtx};
+use byfiles_core::{ConvertError, ConvertOptions, JobCtx};
 use common::{Bench, password};
 use std::collections::BTreeMap;
 use std::fs::{self, File};
@@ -81,7 +81,7 @@ fn every_route_keeps_content_dates_and_empty_folders() {
     sources.push(bench.run(&sources[1], "tar").remove(0));
     for source in &sources {
         for to in ["zip", "7z", "tar", "targz", "folder"] {
-            if bypdf_core::detect_format(source).unwrap().id == to {
+            if byfiles_core::detect_format(source).unwrap().id == to {
                 continue;
             }
             let made = bench.run(source, to).remove(0);

@@ -1,5 +1,5 @@
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use image::{Rgb, RgbImage};
 use lopdf::{Dictionary, Document, Object, Stream, dictionary};
@@ -100,9 +100,9 @@ fn merge_split_reorder_rotate() {
     }
 
     let t = tool(&b, PdfTool::Rotate { degrees: -90, pages: Some("1".into()) }, d.path()).unwrap();
-    let p = bypdf_docs::render_preview(&cfg(), &t[0], 1, 842, None).unwrap();
+    let p = byfiles_docs::render_preview(&cfg(), &t[0], 1, 842, None).unwrap();
     assert_eq!((p.width, p.height), (842, 595));
-    let p = bypdf_docs::render_preview(&cfg(), &t[0], 2, 595, None).unwrap();
+    let p = byfiles_docs::render_preview(&cfg(), &t[0], 2, 595, None).unwrap();
     assert_eq!((p.width, p.height), (595, 842));
     assert!(matches!(
         tool(&b, PdfTool::Rotate { degrees: 45, pages: None }, d.path()),
@@ -122,7 +122,7 @@ fn passwords() {
         let mut j = job(&p, "txt", d.path());
         j.options.password = wrong.map(str::to_owned);
         assert!(matches!(registry().convert(&j, &JobCtx::silent()), Err(ConvertError::Password)));
-        assert!(matches!(bypdf_docs::render_preview(&cfg(), &p, 1, 50, wrong), Err(ConvertError::Password)));
+        assert!(matches!(byfiles_docs::render_preview(&cfg(), &p, 1, 50, wrong), Err(ConvertError::Password)));
         assert!(matches!(tool_with(&[&p], PdfTool::ExtractImages, d.path(), wrong), Err(ConvertError::Password)));
     }
     has(&pdf_text_with(&p, Some("contraseña")), &["Secreto del niño"]);
@@ -133,7 +133,7 @@ fn passwords() {
     has(&pdf_text(&u[0]), &["Secreto del niño", "Otra"]);
     // What comes out of a protected file stays protected with the same password.
     let r = tool_with(&[&p], PdfTool::Reorder { order: vec![2] }, d.path(), Some("contraseña")).unwrap();
-    assert!(matches!(bypdf_docs::render_preview(&cfg(), &r[0], 1, 50, None), Err(ConvertError::Password)));
+    assert!(matches!(byfiles_docs::render_preview(&cfg(), &r[0], 1, 50, None), Err(ConvertError::Password)));
     assert_eq!(flat(&pdf_text_with(&r[0], Some("contraseña"))), "Otra");
     assert!(matches!(tool(&a, PdfTool::Unlock { password: "x".into() }, d.path()), Err(ConvertError::InvalidInput(_))));
     assert!(matches!(

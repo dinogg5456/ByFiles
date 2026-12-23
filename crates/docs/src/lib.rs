@@ -1,4 +1,5 @@
-//! Documents and PDF for ByPDF: Office automation, LibreOffice and native conversions.
+//! Documents and PDF for ByFiles: Office automation, LibreOffice and native conversions.
+mod extract;
 mod images;
 mod libreoffice;
 mod model;
@@ -13,10 +14,11 @@ mod tools;
 mod util;
 mod writers;
 
-use bypdf_core::{Engine, JobCtx, PdfInfo, PdfToolRequest, PreviewImage, Result};
+use byfiles_core::{Engine, JobCtx, PdfInfo, PdfToolRequest, PreviewImage, Result};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+pub use extract::{extract_fields, learn_field, name_facts};
 pub use ocr::ocr_languages;
 pub use pages::parse_pages;
 
@@ -55,6 +57,6 @@ pub fn render_preview(
 
 /// Plain text recognised in a picture. `language` is BCP-47; `None` uses the Windows languages.
 pub fn ocr_image(path: &Path, language: Option<&str>, ctx: &JobCtx) -> Result<String> {
-    let format = bypdf_core::detect_format(path).map_or("", |f| f.id);
+    let format = byfiles_core::detect_format(path).map_or("", |f| f.id);
     Ok(writers::txt::write(&native::ocr_image(path, format, language, ctx)?.into_doc()))
 }

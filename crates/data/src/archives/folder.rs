@@ -1,5 +1,5 @@
 use super::stage::{Entry, Kind, WriteProgress};
-use bypdf_core::Result;
+use byfiles_core::Result;
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, FileTimes};
 use std::path::{Path, PathBuf};

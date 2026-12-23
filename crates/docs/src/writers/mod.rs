@@ -7,7 +7,7 @@ pub mod sheet;
 pub mod txt;
 
 use crate::util::failed;
-use bypdf_core::Result;
+use byfiles_core::Result;
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::Path;

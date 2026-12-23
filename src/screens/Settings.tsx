@@ -134,7 +134,7 @@ function About() {
         <div className="about">
           <Logo />
           <p>
-            <strong>ByPDF</strong> {info ? t.settings.version(info.version) : null}
+            <strong>ByFiles</strong> {info ? t.settings.version(info.version) : null}
           </p>
           <p>{t.settings.motto}</p>
         </div>

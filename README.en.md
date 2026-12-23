@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="112" alt="ByPDF icon">
+  <img src="src-tauri/icons/128x128@2x.png" width="112" alt="ByFiles icon">
 </p>
 
-<h1 align="center">ByPDF</h1>
+<h1 align="center">ByFiles</h1>
 
 <p align="center">
   Convert documents, pictures, audio and video on your Windows PC, without uploading anything.<br>
@@ -17,7 +17,7 @@
 - **15 PDF tools:** merge, split, reorder, rotate, compress, pictures to PDF, extract pictures, watermark, page numbers, sign, crop, properties, redact, add and remove passwords.
 - **OCR** for photos and scans, using the languages installed in Windows.
 - **Watched folders**, saved profiles and an Explorer menu entry.
-- **Command line:** `bypdf-cli convert report.docx --to pdf`. Run `bypdf-cli --help` for the rest.
+- **Command line:** `byfiles-cli convert report.docx --to pdf`. Run `byfiles-cli --help` for the rest.
 
 ![Redacting a PDF](docs/images/herramientas.png)
 
@@ -31,7 +31,7 @@ Everything runs on your computer. There are no accounts, telemetry or background
 
 Get the installer from **Releases**. It needs 64-bit Windows 10 or 11, and no administrator rights. It is not code-signed yet, so SmartScreen may show a warning; you can check the file against `SHA256SUMS.txt`.
 
-Microsoft Office, or LibreOffice, gives the best results with Word, Excel and PowerPoint files. Without them ByPDF uses its own engine, which keeps the content and basic formatting.
+Microsoft Office, or LibreOffice, gives the best results with Word, Excel and PowerPoint files. Without them ByFiles uses its own engine, which keeps the content and basic formatting.
 
 ## Known limits
 
@@ -53,6 +53,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) (in Spanish) for the code layout and test
 
 ## License
 
-The ByPDF code is under the [MIT License](LICENSE). It does not cover the ByLabs name and logo, which are trademarks of ByLabs.
+The ByFiles code is under the [MIT License](LICENSE). It does not cover the ByLabs name and logo, which are trademarks of ByLabs.
 
-ByPDF bundles [FFmpeg](https://ffmpeg.org) as a separate program under GPLv3. Third-party licences are in [vendor/licenses](vendor/licenses).
+ByFiles bundles [FFmpeg](https://ffmpeg.org) as a separate program under GPLv3. Third-party licences are in [vendor/licenses](vendor/licenses).

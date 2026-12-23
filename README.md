@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="112" alt="Icono de ByPDF">
+  <img src="src-tauri/icons/128x128@2x.png" width="112" alt="Icono de ByFiles">
 </p>
 
-<h1 align="center">ByPDF</h1>
+<h1 align="center">ByFiles</h1>
 
 <p align="center">
   Convierte documentos, imágenes, audio y video en tu PC con Windows, sin subir nada a internet.<br>
@@ -28,7 +28,7 @@
 
 **Lee escaneos.** Convierte fotos y documentos escaneados en PDF buscable, Word o texto con el OCR de Windows.
 
-**Trabaja sola.** Vigila carpetas y convierte lo que llegue, guarda perfiles y añade "Convertir con ByPDF" al Explorador.
+**Trabaja sola.** Vigila carpetas y convierte lo que llegue, guarda perfiles y añade "Convertir con ByFiles" al Explorador.
 
 ![Lista de archivos lista para convertir](docs/images/archivos.png)
 
@@ -47,21 +47,21 @@ Descarga el instalador desde **Releases** y ábrelo. No necesita permisos de adm
 
 El instalador todavía no lleva firma digital, así que Windows puede mostrar un aviso de SmartScreen. Puedes comparar el archivo con `SHA256SUMS.txt`.
 
-Con Microsoft Office instalado, los documentos de Word, Excel y PowerPoint conservan mejor su aspecto. LibreOffice sirve de alternativa. Sin ninguno de los dos, ByPDF usa su propio motor, que mantiene el contenido y el formato básico.
+Con Microsoft Office instalado, los documentos de Word, Excel y PowerPoint conservan mejor su aspecto. LibreOffice sirve de alternativa. Sin ninguno de los dos, ByFiles usa su propio motor, que mantiene el contenido y el formato básico.
 
 ## Desde la terminal
 
-`bypdf-cli.exe` queda en la carpeta de instalación.
+`byfiles-cli.exe` queda en la carpeta de instalación.
 
 ```powershell
-bypdf-cli convert informe.docx --to pdf
-bypdf-cli convert *.heic --to jpg --quality 85 --out fotos
-bypdf-cli merge portada.pdf informe.pdf --out final
-bypdf-cli formats pdf
-bypdf-cli doctor
+byfiles-cli convert informe.docx --to pdf
+byfiles-cli convert *.heic --to jpg --quality 85 --out fotos
+byfiles-cli merge portada.pdf informe.pdf --out final
+byfiles-cli formats pdf
+byfiles-cli doctor
 ```
 
-Escribe la ruta de cada resultado en una línea y termina con código 1 si algo falla. La contraseña de un PDF se pasa mejor en la variable `BYPDF_PASSWORD`.
+Escribe la ruta de cada resultado en una línea y termina con código 1 si algo falla. La contraseña de un PDF se pasa mejor en la variable `BYFILES_PASSWORD`.
 
 ## Límites conocidos
 
@@ -85,8 +85,8 @@ La estructura del código, las pruebas y cómo añadir un formato están en [CON
 
 ## Licencia
 
-El código de ByPDF usa la [licencia MIT](LICENSE). La licencia no cubre el nombre ni el logotipo de ByLabs, que son marcas de ByLabs.
+El código de ByFiles usa la [licencia MIT](LICENSE). La licencia no cubre el nombre ni el logotipo de ByLabs, que son marcas de ByLabs.
 
 ## Programas de terceros
 
-ByPDF usa [Tauri](https://tauri.app), [PDFium](https://pdfium.googlesource.com/pdfium/) y [UnRAR](https://www.rarlab.com). Incluye [FFmpeg](https://ffmpeg.org) como programa independiente, con licencia GPLv3. Los textos de las licencias están en [vendor/licenses](vendor/licenses).
+ByFiles usa [Tauri](https://tauri.app), [PDFium](https://pdfium.googlesource.com/pdfium/) y [UnRAR](https://www.rarlab.com). Incluye [FFmpeg](https://ffmpeg.org) como programa independiente, con licencia GPLv3. Los textos de las licencias están en [vendor/licenses](vendor/licenses).

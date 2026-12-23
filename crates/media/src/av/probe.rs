@@ -1,6 +1,6 @@
 use crate::ffmpeg::{Tools, source_args};
 use crate::process;
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::ffi::OsString;

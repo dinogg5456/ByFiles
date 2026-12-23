@@ -1,11 +1,11 @@
 use crate::app::{App, WorkRequest};
 use crate::queue::{Job, Work};
 use base64::Engine as _;
-use bypdf_core::{
+use byfiles_core::{
     ConvertError, ConvertOptions, EngineStatus, FORMATS, Family, FormatInfo, PdfInfo, PdfToolRequest, Route,
     detect_format,
 };
-use bypdf_system::{HistoryItem, Profile, Settings, WatchRule};
+use byfiles_system::{HistoryItem, Profile, Settings, WatchRule};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -30,7 +30,7 @@ impl From<ConvertError> for ApiError {
 pub type Api<T> = Result<T, ApiError>;
 pub type Shared<'a> = State<'a, Arc<App>>;
 
-pub async fn blocking<T: Send + 'static>(f: impl FnOnce() -> bypdf_core::Result<T> + Send + 'static) -> Api<T> {
+pub async fn blocking<T: Send + 'static>(f: impl FnOnce() -> byfiles_core::Result<T> + Send + 'static) -> Api<T> {
     tauri::async_runtime::spawn_blocking(f)
         .await
         .map_err(|e| ApiError { code: "failed", detail: e.to_string() })?
@@ -152,8 +152,10 @@ pub async fn preview(app: Shared<'_>, path: PathBuf, page: u32, width: u32, pass
     let width = width.clamp(16, 4000);
     blocking(move || {
         let image = match detect_format(&path) {
-            Some(f) if f.id == "pdf" => bypdf_docs::render_preview(&app.docs, &path, page, width, password.as_deref())?,
-            Some(f) if f.family == Family::Image => bypdf_media::render_preview(&path, width)?,
+            Some(f) if f.id == "pdf" => {
+                byfiles_docs::render_preview(&app.docs, &path, page, width, password.as_deref())?
+            }
+            Some(f) if f.family == Family::Image => byfiles_media::render_preview(&path, width)?,
             _ => return Err(ConvertError::Unsupported("no preview for this file type".into())),
         };
         let data = base64::engine::general_purpose::STANDARD.encode(&image.png);
@@ -170,12 +172,12 @@ pub async fn preview(app: Shared<'_>, path: PathBuf, page: u32, width: u32, pass
 #[tauri::command]
 pub async fn pdf_info(app: Shared<'_>, path: PathBuf, password: Option<String>) -> Api<PdfInfo> {
     let app = app.inner().clone();
-    blocking(move || bypdf_docs::pdf_info(&app.docs, &path, password.as_deref())).await
+    blocking(move || byfiles_docs::pdf_info(&app.docs, &path, password.as_deref())).await
 }
 
 #[tauri::command]
 pub async fn ocr_languages() -> Api<Vec<String>> {
-    blocking(|| Ok(bypdf_docs::ocr_languages())).await
+    blocking(|| Ok(byfiles_docs::ocr_languages())).await
 }
 
 #[tauri::command]
@@ -234,13 +236,13 @@ pub async fn settings_set(app: Shared<'_>, settings: Settings) -> Api<()> {
 
 #[tauri::command]
 pub async fn shell_integration_get() -> bool {
-    bypdf_system::shell_integration_enabled()
+    byfiles_system::shell_integration_enabled()
 }
 
 #[tauri::command]
 pub async fn shell_integration_set(enabled: bool) -> Api<()> {
     let exe = std::env::current_exe().map_err(ConvertError::from)?;
-    Ok(bypdf_system::set_shell_integration(enabled, &exe)?)
+    Ok(byfiles_system::set_shell_integration(enabled, &exe)?)
 }
 
 #[tauri::command]
@@ -257,7 +259,7 @@ pub fn quit(handle: AppHandle) {
 pub async fn open_path(handle: AppHandle, path: PathBuf) -> Api<()> {
     // The page may only open documents and folders, never launch programs.
     if !path.is_dir() && detect_format(&path).is_none() {
-        return Err(ConvertError::Unsupported("this file type is not opened from ByPDF".into()).into());
+        return Err(ConvertError::Unsupported("this file type is not opened from ByFiles".into()).into());
     }
     handle
         .opener()
@@ -270,7 +272,7 @@ pub async fn reveal_path(handle: AppHandle, path: PathBuf) -> Api<()> {
     handle.opener().reveal_item_in_dir(existing(&path)?).map_err(|e| ConvertError::Failed(e.to_string()).into())
 }
 
-fn existing(path: &Path) -> bypdf_core::Result<&Path> {
+fn existing(path: &Path) -> byfiles_core::Result<&Path> {
     std::fs::metadata(path)?;
     Ok(path)
 }

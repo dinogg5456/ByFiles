@@ -1,8 +1,9 @@
 //! Spreadsheets, structured data and archives.
 mod archives;
 mod sheets;
+pub mod tools;
 
-use bypdf_core::{ConvertError, Engine, Result};
+use byfiles_core::{ConvertError, Engine, Result};
 use std::any::Any;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;

@@ -1,5 +1,5 @@
 //! The few Pdfium functions used, loaded once per process.
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use std::ffi::{c_char, c_double, c_float, c_int, c_uint, c_ulong, c_void};
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};

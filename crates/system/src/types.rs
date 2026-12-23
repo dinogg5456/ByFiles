@@ -1,5 +1,5 @@
 //! JSON shapes shared with src/lib/api.ts.
-use bypdf_core::{ConvertError, ConvertOptions, Result, format_by_id};
+use byfiles_core::{ConvertError, ConvertOptions, Result, format_by_id};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 

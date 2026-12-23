@@ -4,7 +4,7 @@
 //! links itself: the same path checks and size limits apply as for every other format.
 use super::path::unsafe_path;
 use super::stage::{Blob, Meta, Stage, from_windows_time};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
 use std::ptr::null;

@@ -1,7 +1,7 @@
 use super::encode::{jpeg, png};
 use super::source::{Page, Source, resize, shrink_to};
 use super::{color, encode_error};
-use bypdf_core::{ConvertError, ConvertOptions, JobCtx, Result};
+use byfiles_core::{ConvertError, ConvertOptions, JobCtx, Result};
 use image::metadata::Orientation;
 use image::{DynamicImage, GenericImageView, GrayImage, ImageFormat};
 use img_parts::{Bytes, ImageEXIF};

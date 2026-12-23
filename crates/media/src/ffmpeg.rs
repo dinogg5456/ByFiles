@@ -1,6 +1,6 @@
 //! Locates FFmpeg and answers what this build can do.
 use crate::process::{self, Outcome};
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};

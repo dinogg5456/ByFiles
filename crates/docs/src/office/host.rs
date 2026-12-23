@@ -111,7 +111,7 @@ impl Host {
         host
     }
 
-    /// Ties the process to ours, so that it dies too if ByPDF crashes.
+    /// Ties the process to ours, so that it dies too if ByFiles crashes.
     fn own(&mut self, pid: u32) {
         // SAFETY: handles are stored and closed in Drop.
         unsafe {

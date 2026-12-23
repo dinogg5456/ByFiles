@@ -73,6 +73,6 @@ await check("merge with two different passwords", async () => {
   const merge = async (passwords) => (await wait([await app.invoke("enqueue_pdf_tool", { request: { inputs: [locked, pdf, other], tool: { kind: "merge" }, password: null, passwords }, outputDir: dir })]))[0];
   assert.equal((await merge(["clave ñ1", null, "mala"])).errorCode, "password"); ok(await merge(["clave ñ1", null, "otra"]));
 });
-await check("diagnostics carry no file names", async () => { const d = await app.invoke("diagnostics"); assert.match(d, /ByPDF 0\.\d+/); assert.match(d, /convert|merge/); assert.ok(!/libro|tools-|Users/i.test(d)); });
+await check("diagnostics carry no file names", async () => { const d = await app.invoke("diagnostics"); assert.match(d, /ByFiles 0\.\d+/); assert.match(d, /convert|merge/); assert.ok(!/libro|tools-|Users/i.test(d)); });
 console.log(app.log.length ? `window errors: ${app.log}` : "no window errors");
 app.close();

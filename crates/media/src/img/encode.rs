@@ -2,7 +2,7 @@ use super::anim::{binarize_alpha, over_white};
 use super::heif;
 use super::source::{Page, Source, resize};
 use super::{color, encode_error, webp};
-use bypdf_core::{ConvertError, ConvertOptions, JobCtx, Result};
+use byfiles_core::{ConvertError, ConvertOptions, JobCtx, Result};
 use image::codecs::bmp::BmpEncoder;
 use image::codecs::gif::GifEncoder;
 use image::codecs::ico::{IcoEncoder, IcoFrame};

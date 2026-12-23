@@ -1,6 +1,6 @@
 use super::infer;
 use super::table::{Cell, Sheet};
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::Path;

@@ -1,10 +1,10 @@
-//! `bypdf-cli`: the same engines without a window, for scripts.
+//! `byfiles-cli`: the same engines without a window, for scripts.
 use crate::app::registry;
-use bypdf_core::{
+use byfiles_core::{
     ConvertError, ConvertJob, ConvertOptions, FORMATS, JobCtx, OcrMode, PdfTool, PdfToolRequest, Registry, Result,
     detect_format, format_by_id,
 };
-use bypdf_docs::DocsConfig;
+use byfiles_docs::DocsConfig;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Parser)]
-#[command(name = "bypdf-cli", version, about = "Convert files locally, without uploading anything")]
+#[command(name = "byfiles-cli", version, about = "Convert files locally, without uploading anything")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -70,7 +70,7 @@ struct Output {
     #[arg(short, long)]
     out: Option<PathBuf>,
     /// Password of the input. Prefer the variable: arguments are visible to other programs
-    #[arg(long, env = "BYPDF_PASSWORD", hide_env_values = true)]
+    #[arg(long, env = "BYFILES_PASSWORD", hide_env_values = true)]
     password: Option<String>,
 }
 
@@ -166,7 +166,7 @@ impl Tools {
     ) -> Result<Vec<PathBuf>> {
         let inputs = inputs.iter().map(std::path::absolute).collect::<std::io::Result<_>>()?;
         let request = PdfToolRequest { inputs, tool, password, passwords: Vec::new() };
-        bypdf_docs::run_pdf_tool(&self.docs, &request, &std::path::absolute(output_dir)?, &self.ctx)
+        byfiles_docs::run_pdf_tool(&self.docs, &request, &std::path::absolute(output_dir)?, &self.ctx)
     }
 
     fn formats(&self, from: Option<&str>) -> bool {
@@ -221,8 +221,8 @@ mod tests {
     #[test]
     fn arguments_are_consistent() {
         Cli::command().debug_assert();
-        assert!(Cli::try_parse_from(["bypdf-cli", "merge", "one.pdf"]).is_err());
-        assert!(Cli::try_parse_from(["bypdf-cli", "convert", "a.md", "--to", "pdf", "-q", "0"]).is_err());
+        assert!(Cli::try_parse_from(["byfiles-cli", "merge", "one.pdf"]).is_err());
+        assert!(Cli::try_parse_from(["byfiles-cli", "convert", "a.md", "--to", "pdf", "-q", "0"]).is_err());
     }
 
     #[test]

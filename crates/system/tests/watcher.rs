@@ -1,5 +1,5 @@
-use bypdf_core::ConvertOptions;
-use bypdf_system::{WatchRule, Watcher};
+use byfiles_core::ConvertOptions;
+use byfiles_system::{WatchRule, Watcher};
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -77,7 +77,7 @@ fn only_new_and_changed_files_that_match() {
     fs::write(b.path("año nuevo.docx"), "un archivo nuevo de verdad").unwrap();
     b.put("otro.txt");
     b.put("~$viejo.docx");
-    b.put(".bypdf-1-1.docx");
+    b.put(".byfiles-1-1.docx");
     b.put("x.docx.crdownload");
     fs::create_dir(b.path("carpeta.docx")).unwrap();
     fs::write(b.path("carpeta.docx/dentro.docx"), "x").unwrap();

@@ -1,5 +1,5 @@
 //! Safe wrapper over libwebp's encoder, which adds the lossy mode the pure Rust encoder lacks.
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use image::{DynamicImage, RgbaImage};
 use libwebp_sys::*;
 use std::ptr;

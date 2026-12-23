@@ -1,7 +1,7 @@
 //! Fonts written into a PDF: a subset of an installed one for visible text, and one without shapes
 //! for the invisible text of OCR.
 use crate::util::failed;
-use bypdf_core::Result;
+use byfiles_core::Result;
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, StringFormat, dictionary};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -131,7 +131,7 @@ impl Font {
             glyphs.insert(c, (remap.remap(old.0), width));
         }
         let file = subsetter::subset(&data, index, &remap).map_err(failed)?;
-        let family = "BYPDFA+Text";
+        let family = "BYFILA+Text";
         let descriptor = descriptor(pdf, &face, family, file);
         let mut widths: Vec<(u16, f32)> = glyphs.values().copied().collect();
         widths.sort_by_key(|w| w.0);
@@ -175,7 +175,7 @@ pub fn invisible(pdf: &mut Document) -> Result<ObjectId> {
     let mut remap = GlyphRemapper::new();
     let blank = remap.remap(face.glyph_index(' ').unwrap_or_default().0);
     let file = subsetter::subset(&data, 0, &remap).map_err(failed)?;
-    let family = "BYPDFB+Invisible";
+    let family = "BYFILB+Invisible";
     let descriptor = descriptor(pdf, &face, family, file);
     let map = pdf.add_object(compressed(Dictionary::new(), blank.to_be_bytes().repeat(65536)));
     let descendant = dictionary! {

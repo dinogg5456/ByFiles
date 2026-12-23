@@ -1,5 +1,5 @@
 use crate::types::{HistoryItem, Profile, Settings, WatchRule};
-use bypdf_core::{ConvertError, ConvertOptions, Result};
+use byfiles_core::{ConvertError, ConvertOptions, Result};
 use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, params};
 use serde::de::DeserializeOwned;
 use std::fs;
@@ -8,6 +8,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
+/// From when the app was called ByPDF; renaming it would lose the history.
 const FILE: &str = "bypdf.db";
 const VERSION: i64 = 1;
 const MAX_HISTORY: u32 = 5000;

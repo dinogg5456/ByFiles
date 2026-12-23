@@ -19,7 +19,7 @@ impl OutputPlan {
         fs::create_dir_all(output_dir)?;
         loop {
             let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let staging = output_dir.join(format!(".bypdf-{}-{n}", std::process::id()));
+            let staging = output_dir.join(format!(".byfiles-{}-{n}", std::process::id()));
             match fs::create_dir(&staging) {
                 Ok(()) => {
                     return Ok(Self { output_dir: output_dir.into(), staging, items: Vec::new() });
@@ -145,7 +145,7 @@ mod tests {
 
     #[test]
     fn never_overwrites_and_cleans_up() {
-        let dir = std::env::temp_dir().join(format!("bypdf-core-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("byfiles-core-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("a.txt"), "original").unwrap();
         let mut p = OutputPlan::new(&dir).unwrap();

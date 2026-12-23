@@ -17,7 +17,7 @@ export interface QueueState {
   plans: Record<string, GroupPlan>;
   /** Format whose sheets are on screen. */
   selected: string | null;
-  /** Files ByPDF cannot convert, shown until dismissed. */
+  /** Files ByFiles cannot convert, shown until dismissed. */
   rejected: FileInfo[];
 }
 export const EMPTY_QUEUE: QueueState = { entries: [], plans: {}, selected: null, rejected: [] };

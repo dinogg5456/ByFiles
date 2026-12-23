@@ -1,5 +1,5 @@
 use super::stage::{BlobReader, Entry, Kind, Meta, Stage, WriteProgress, from_windows_time};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use sevenz_rust2::encoder_options::Lzma2Options;
 use sevenz_rust2::{ArchiveEntry, ArchiveReader, ArchiveWriter, Error, NtTime, Password, SourceReader};
 use std::fs::File;

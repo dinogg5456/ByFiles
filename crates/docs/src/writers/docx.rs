@@ -1,7 +1,7 @@
 use super::{Pack, image_ext, now_iso};
 use crate::model::*;
 use crate::util::esc;
-use bypdf_core::Result;
+use byfiles_core::Result;
 use std::path::Path;
 
 const NS: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"";

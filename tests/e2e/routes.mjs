@@ -77,7 +77,7 @@ for (const j of jobs) {
   }
 }
 for (const [k, p] of Object.entries(seed)) if (!readFileSync(p).equals(before[k])) bad.push(`original changed: ${p}`);
-const left = readdirSync(out).filter((n) => n.startsWith(".bypdf"));
+const left = readdirSync(out).filter((n) => n.startsWith(".byfiles"));
 if (left.length) bad.push(`staging left behind: ${left}`);
 console.log(`${jobs.length} routes in ${((Date.now() - t) / 1000).toFixed(1)}s, ${bad.length} problems; no sample for: ${missing.join(", ") || "none"}`);
 console.log(bad.join("\n"));

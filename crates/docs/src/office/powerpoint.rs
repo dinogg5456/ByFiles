@@ -3,7 +3,7 @@ use super::word::{NO_PASSWORD, text};
 use crate::pages::parse_pages;
 use crate::raster::{pixels, suffix};
 use crate::util::failed;
-use bypdf_core::{ConvertError, ConvertOptions, Result};
+use byfiles_core::{ConvertError, ConvertOptions, Result};
 use std::path::{Path, PathBuf};
 
 const YES: Arg = Arg::I(-1);

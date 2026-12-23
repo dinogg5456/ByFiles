@@ -1,7 +1,7 @@
 //! Text recognition with the engine included in Windows.
 use crate::pdf::Rect;
 use crate::util::failed;
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use image::{GrayImage, RgbImage, imageops};
 use std::sync::OnceLock;
 use windows::Globalization::Language;

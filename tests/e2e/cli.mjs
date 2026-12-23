@@ -1,4 +1,4 @@
-// The command line program. node tests/e2e/cli.mjs <bypdf-cli.exe> <empty work dir>
+// The command line program. node tests/e2e/cli.mjs <byfiles-cli.exe> <empty work dir>
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ const run = (args, env = {}) => { const r = spawnSync(exe, args, { cwd: dir, enc
 const check = (name, f) => { try { f(); console.log("ok   ", name); } catch (e) { process.exitCode = 1; console.log("FAIL ", name, "-", e.message.split("\n").slice(0, 6).join(" ")); } };
 
 writeFileSync(join(dir, "año.md"), "# Título\n\nHola corazón.\n");
-check("doctor", () => { const r = run(["doctor"]); assert.equal(r.status, 0); assert.match(r.stdout, /ByPDF\s+ok/); assert.match(r.stdout, /FFmpeg\s+ok/); });
+check("doctor", () => { const r = run(["doctor"]); assert.equal(r.status, 0); assert.match(r.stdout, /ByFiles\s+ok/); assert.match(r.stdout, /FFmpeg\s+ok/); });
 check("formats", () => { assert.match(run(["formats", "pdf"]).stdout, /pdf\s+-> .*docx/); assert.equal(run(["formats", "nope"]).status, 1); });
 check("convert next to the original", () => { const r = run(["convert", "año.md", "--to", "pdf"]); assert.equal(r.status, 0, r.stderr); assert.ok(existsSync(join(dir, "año.pdf"))); });
 check("never overwrites", () => { const r = run(["convert", "año.md", "-t", "pdf"]); assert.match(r.files[0], /año \(2\)\.pdf$/); });

@@ -1,7 +1,7 @@
 //! Smaller PDFs: pictures at the resolution they are seen, no duplicates and packed objects.
 use super::pages::flatten;
 use super::{JobCtxPart, hash};
-use bypdf_core::Result;
+use byfiles_core::Result;
 use image::codecs::jpeg::JpegEncoder;
 use image::{DynamicImage, GrayImage, ImageFormat, RgbImage, imageops};
 use lopdf::content::Content;

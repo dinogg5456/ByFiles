@@ -1,6 +1,6 @@
 use super::path::unsafe_path;
 use super::stage::{Entry, Kind, Meta, Stage, WriteProgress};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use flate2::Compression;
 use flate2::bufread::MultiGzDecoder;
 use flate2::write::GzEncoder;

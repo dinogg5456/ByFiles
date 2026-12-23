@@ -1,7 +1,7 @@
 use super::{ImageBytes, html};
 use crate::model::*;
 use crate::util::{Package, decode_text, invalid, parse_xml, resolve_href};
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use std::cell::RefCell;
 use std::path::Path;
 use std::sync::Arc;

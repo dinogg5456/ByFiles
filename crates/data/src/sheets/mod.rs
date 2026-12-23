@@ -9,7 +9,7 @@ mod xlsx_out;
 mod xml_io;
 mod yaml_io;
 
-use bypdf_core::{ConvertError, ConvertJob, Engine, EngineStatus, Fidelity, JobCtx, OutputPlan, Result, Route};
+use byfiles_core::{ConvertError, ConvertJob, Engine, EngineStatus, Fidelity, JobCtx, OutputPlan, Result, Route};
 use serde_json::Value;
 use std::fs::{self, File};
 use std::io::{BufWriter, Write};
@@ -70,7 +70,7 @@ impl Engine for SheetEngine {
     fn status(&self) -> EngineStatus {
         EngineStatus {
             id: self.id().into(),
-            label: "ByPDF Sheets".into(),
+            label: "ByFiles Sheets".into(),
             available: true,
             detail: env!("CARGO_PKG_VERSION").into(),
         }

@@ -1,6 +1,6 @@
 //! Log file and the text users can paste in a bug report.
 use crate::commands::{Api, Shared, blocking};
-use bypdf_core::ConvertError;
+use byfiles_core::ConvertError;
 use serde::Serialize;
 use std::fmt::Write;
 use std::path::PathBuf;
@@ -8,7 +8,7 @@ use tauri::{AppHandle, Manager, Runtime, plugin::TauriPlugin};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
 use tauri_plugin_opener::OpenerExt;
 
-const LOG_NAME: &str = "bypdf";
+const LOG_NAME: &str = "byfiles";
 const RECENT_LINES: usize = 60;
 
 pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
@@ -16,7 +16,7 @@ pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
         .targets([Target::new(TargetKind::LogDir { file_name: Some(LOG_NAME.into()) })])
         .level(log::LevelFilter::Info)
         // Libraries may log file names.
-        .filter(|m| m.target().starts_with("bypdf"))
+        .filter(|m| m.target().starts_with("byfiles"))
         .max_file_size(1_000_000)
         .rotation_strategy(RotationStrategy::KeepOne)
         .build()
@@ -28,7 +28,7 @@ pub fn log_panics() {
     std::panic::set_hook(Box::new(move |info| {
         if let Some(place) = info.location() {
             let file = place.file().rsplit(['/', '\\']).next().unwrap_or_default();
-            log::error!(target: "bypdf", "panic at {file}:{}", place.line());
+            log::error!(target: "byfiles", "panic at {file}:{}", place.line());
         }
         default(info);
     }));
@@ -73,7 +73,7 @@ pub async fn diagnostics(handle: AppHandle, app: Shared<'_>) -> Api<String> {
     let log = log_dir(&handle)?.join(format!("{LOG_NAME}.log"));
     blocking(move || {
         let AppInfo { version, tauri, os } = info();
-        let mut text = format!("ByPDF {version} (Tauri {tauri})\n{os}\n\n");
+        let mut text = format!("ByFiles {version} (Tauri {tauri})\n{os}\n\n");
         for engine in app.registry.status() {
             let state = if engine.available { "yes" } else { "no" };
             // LibreOffice reports its folder, which may include the user name.
@@ -89,7 +89,7 @@ pub async fn diagnostics(handle: AppHandle, app: Shared<'_>) -> Api<String> {
     .await
 }
 
-fn log_dir(handle: &AppHandle) -> bypdf_core::Result<PathBuf> {
+fn log_dir(handle: &AppHandle) -> byfiles_core::Result<PathBuf> {
     handle.path().app_log_dir().map_err(|e| ConvertError::Failed(e.to_string()))
 }
 

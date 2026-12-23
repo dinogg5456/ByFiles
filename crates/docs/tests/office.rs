@@ -1,5 +1,5 @@
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use std::collections::HashSet;
 use std::fs;
@@ -73,7 +73,7 @@ fn word_formats() {
     let html = office(&docx, "html", &d.path().join("h"));
     let text = fs::read_to_string(&html[0]).unwrap();
     has(&text, &["corazón"]);
-    assert!(!text.contains("bypdf-") && !text.contains("file:///"), "points to the temporary folder");
+    assert!(!text.contains("byfiles-") && !text.contains("file:///"), "points to the temporary folder");
     none_left(&before);
 }
 
@@ -132,7 +132,7 @@ fn pdf_to_word() {
     });
     assert_eq!(flat(&fs::read_to_string(&native(&out[0], "txt", &d.path().join("t2"))[0]).unwrap()), "Segunda página");
     // A scan gives text that can be edited, not a picture.
-    if bypdf_docs::ocr_languages().iter().any(|l| l.starts_with("es")) {
+    if byfiles_docs::ocr_languages().iter().any(|l| l.starts_with("es")) {
         let scan = d.path().join("escaneo.pdf");
         make_scan(&scan, &[picture(&two, 1654)]);
         for to in ["docx", "rtf"] {
@@ -265,12 +265,12 @@ fn damaged_files_and_passwords_do_not_hang() {
 /// Through a script, so that the fixture does not depend on the code under test.
 fn lock_with_word(from: &Path, to: &Path, password: &str) {
     let script = "$w = New-Object -ComObject Word.Application; $w.DisplayAlerts = 0; \
-        $d = $w.Documents.Open($env:BYPDF_FROM); $d.Password = $env:BYPDF_PW; $d.SaveAs2($env:BYPDF_TO, 16); $d.Close(0); $w.Quit()";
+        $d = $w.Documents.Open($env:BYFILES_FROM); $d.Password = $env:BYFILES_PW; $d.SaveAs2($env:BYFILES_TO, 16); $d.Close(0); $w.Quit()";
     let s = std::process::Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", script])
-        .env("BYPDF_FROM", from)
-        .env("BYPDF_TO", to)
-        .env("BYPDF_PW", password)
+        .env("BYFILES_FROM", from)
+        .env("BYFILES_TO", to)
+        .env("BYFILES_PW", password)
         .status()
         .unwrap();
     assert!(s.success() && to.is_file());

@@ -1,9 +1,9 @@
 //! Application state: engines, queue, storage and watched folders.
 use crate::queue::{Host, Job, JobState, Queue, Work};
-use bypdf_core::{ConvertError, ConvertJob, ConvertOptions, JobCtx, Registry, Result, detect_format, format_by_id};
-use bypdf_docs::DocsConfig;
-use bypdf_media::MediaConfig;
-use bypdf_system::{HistoryItem, Store, WatchRule, Watcher};
+use byfiles_core::{ConvertError, ConvertJob, ConvertOptions, JobCtx, Registry, Result, detect_format, format_by_id};
+use byfiles_docs::DocsConfig;
+use byfiles_media::MediaConfig;
+use byfiles_system::{HistoryItem, Store, WatchRule, Watcher};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -113,7 +113,8 @@ pub fn registry(docs: DocsConfig, resources: &Path) -> Registry {
     let mut registry = Registry::default();
     let media = MediaConfig { ffmpeg_dir: Some(resources.join("ffmpeg")) };
     // Documents first: Office keeps formatting that the native sheet reader drops.
-    for engine in bypdf_docs::engines(docs).into_iter().chain(bypdf_media::engines(media)).chain(bypdf_data::engines())
+    for engine in
+        byfiles_docs::engines(docs).into_iter().chain(byfiles_media::engines(media)).chain(byfiles_data::engines())
     {
         registry.add(engine);
     }
@@ -130,7 +131,7 @@ impl Host for Desktop {
     fn run(&self, work: &Work, ctx: &JobCtx) -> Result<Vec<PathBuf>> {
         let outputs = match work {
             Work::Convert(job) => self.app.registry.convert(job, ctx)?,
-            Work::Tool { request, output_dir } => bypdf_docs::run_pdf_tool(&self.app.docs, request, output_dir, ctx)?,
+            Work::Tool { request, output_dir } => byfiles_docs::run_pdf_tool(&self.app.docs, request, output_dir, ctx)?,
         };
         if let Some(w) = self.app.watcher.get() {
             w.ignore(&outputs);

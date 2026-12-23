@@ -2,7 +2,7 @@
 //! jobs advance page by page at the same time.
 use super::ffi::{self, Api, FileWrite, FormInfo, Handle, Matrix, RectF};
 use crate::util::{failed, invalid};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use image::{DynamicImage, RgbImage, RgbaImage};
 use std::collections::HashMap;
 use std::ffi::{CString, c_int, c_ulong, c_void};

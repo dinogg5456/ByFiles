@@ -1,6 +1,6 @@
 //! Pictures as input: decoding, through Windows when the Rust decoders do not reach.
 use crate::util::{failed, invalid, read_file};
-use bypdf_core::{ConvertError, Family, Result};
+use byfiles_core::{ConvertError, Family, Result};
 use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, RgbImage, RgbaImage};
 use std::io::Cursor;
@@ -43,7 +43,7 @@ pub fn load(path: &Path, format: &str) -> Result<Vec<RgbImage>> {
 
 /// One at a time, since a scanned book may not fit in memory.
 pub fn each_frame(path: &Path, format: &str, each: Each) -> Result<()> {
-    if !bypdf_core::format_by_id(format).is_some_and(|f| f.family == Family::Image) || format == "svg" {
+    if !byfiles_core::format_by_id(format).is_some_and(|f| f.family == Family::Image) || format == "svg" {
         return Err(ConvertError::Unsupported(format!("{format}: not a picture that can be read")));
     }
     let data = read_file(path)?;

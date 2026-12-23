@@ -1,5 +1,5 @@
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use image::{DynamicImage, GenericImageView, ImageDecoder, ImageEncoder, ImageReader, codecs};
 use std::io::Cursor;
@@ -162,7 +162,7 @@ fn exif_orientation_is_applied_once_everywhere() {
     let clean = one(&images(), &jpg, "jpg", ConvertOptions { strip_metadata: true, ..opts() });
     assert!(metadata(&clean).1.is_none());
     assert_eq!(open(&clean).dimensions(), (48, 64));
-    let preview = bypdf_media::render_preview(&jpg, 24).unwrap();
+    let preview = byfiles_media::render_preview(&jpg, 24).unwrap();
     assert_eq!((preview.width, preview.height, preview.pages), (24, 32, 1));
     corners(&image::load_from_memory(&preview.png).unwrap(), [BLUE, RED, YELLOW, GREEN], 20, "preview");
 }
@@ -270,7 +270,7 @@ fn quality_size_and_dpi_options() {
     assert_eq!(img.dimensions(), (192, 96));
     assert!(img.pixels().any(|p| p.0 == [0, 0, 0, 255]), "text is drawn");
     assert!(!img.pixels().any(|p| p.0[0] > 200 && p.0[2] > 200 && p.0[3] > 0), "linked file is not");
-    assert_eq!(bypdf_media::render_preview(&svg, 300).unwrap().width, 300);
+    assert_eq!(byfiles_media::render_preview(&svg, 300).unwrap().width, 300);
 }
 
 #[test]
@@ -453,7 +453,7 @@ fn broken_and_hostile_files_fail_cleanly() {
             let no_codec = name == "cut.heic" && error.code() == "engineUnavailable";
             assert!(no_codec || error.code() == "invalidInput", "{name} -> {to}: {error}");
         }
-        assert!(bypdf_media::render_preview(&path, 50).is_err());
+        assert!(byfiles_media::render_preview(&path, 50).is_err());
     }
     let missing = run(&images(), &dir.path().join("no.png"), "jpg", opts()).unwrap_err();
     assert_eq!(missing.code(), "io");

@@ -1,6 +1,6 @@
 //! One picture per slide, for PDF -> PowerPoint.
 use super::Pack;
-use bypdf_core::Result;
+use byfiles_core::Result;
 use std::path::Path;
 
 const HEAD: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n";
@@ -107,7 +107,7 @@ fn theme() -> String {
     let line = format!("<a:ln w=\"6350\">{fill}</a:ln>");
     let effect = "<a:effectStyle><a:effectLst/></a:effectStyle>";
     format!(
-        "{HEAD}<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"ByPDF\"><a:themeElements><a:clrScheme name=\"ByPDF\">{colors}</a:clrScheme><a:fontScheme name=\"ByPDF\"><a:majorFont>{font}</a:majorFont><a:minorFont>{font}</a:minorFont></a:fontScheme><a:fmtScheme name=\"ByPDF\"><a:fillStyleLst>{}</a:fillStyleLst><a:lnStyleLst>{}</a:lnStyleLst><a:effectStyleLst>{}</a:effectStyleLst><a:bgFillStyleLst>{}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>",
+        "{HEAD}<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"ByFiles\"><a:themeElements><a:clrScheme name=\"ByFiles\">{colors}</a:clrScheme><a:fontScheme name=\"ByFiles\"><a:majorFont>{font}</a:majorFont><a:minorFont>{font}</a:minorFont></a:fontScheme><a:fmtScheme name=\"ByFiles\"><a:fillStyleLst>{}</a:fillStyleLst><a:lnStyleLst>{}</a:lnStyleLst><a:effectStyleLst>{}</a:effectStyleLst><a:bgFillStyleLst>{}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>",
         fill.repeat(3),
         line.repeat(3),
         effect.repeat(3),

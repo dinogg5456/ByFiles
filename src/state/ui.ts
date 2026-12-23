@@ -2,7 +2,7 @@ import type { ApiError } from "../lib/api";
 import { toApiError } from "../lib/backend";
 import { createStore } from "../lib/store";
 
-export type ScreenId = "convert" | "pdf" | "ocr" | "auto" | "history" | "settings";
+export type ScreenId = "convert" | "office" | "pdf" | "ocr" | "auto" | "history" | "settings";
 export const screenStore = createStore<ScreenId>("convert");
 /** Whether the list of keyboard shortcuts is open. */
 export const shortcutsStore = createStore(false);

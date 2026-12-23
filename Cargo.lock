@@ -558,15 +558,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
-name = "bypdf"
-version = "0.2.0"
+name = "byfiles"
+version = "0.3.0"
 dependencies = [
  "base64 0.22.1",
- "bypdf-core",
- "bypdf-data",
- "bypdf-docs",
- "bypdf-media",
- "bypdf-system",
+ "byfiles-core",
+ "byfiles-data",
+ "byfiles-docs",
+ "byfiles-media",
+ "byfiles-office",
+ "byfiles-system",
  "clap",
  "ctrlc",
  "log",
@@ -583,8 +584,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "bypdf-core"
-version = "0.2.0"
+name = "byfiles-core"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -592,10 +593,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "bypdf-data"
-version = "0.2.0"
+name = "byfiles-data"
+version = "0.3.0"
 dependencies = [
- "bypdf-core",
+ "byfiles-core",
  "calamine",
  "cfb 0.17.0",
  "chrono",
@@ -616,11 +617,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "bypdf-docs"
-version = "0.2.0"
+name = "byfiles-docs"
+version = "0.3.0"
 dependencies = [
  "base64 0.23.1",
- "bypdf-core",
+ "byfiles-core",
  "cfb 0.17.0",
  "chardetng",
  "encoding_rs",
@@ -642,10 +643,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "bypdf-media"
-version = "0.2.0"
+name = "byfiles-media"
+version = "0.3.0"
 dependencies = [
- "bypdf-core",
+ "byfiles-core",
  "fast_image_resize",
  "image",
  "img-parts",
@@ -665,10 +666,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "bypdf-system"
-version = "0.2.0"
+name = "byfiles-office"
+version = "0.3.0"
 dependencies = [
- "bypdf-core",
+ "byfiles-core",
+ "quick-xml 0.43.0",
+ "tempfile",
+ "zip",
+]
+
+[[package]]
+name = "byfiles-system"
+version = "0.3.0"
+dependencies = [
+ "byfiles-core",
  "rusqlite",
  "serde",
  "serde_json",

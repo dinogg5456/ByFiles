@@ -1,5 +1,5 @@
 //! Validation of names found inside archives. Everything here is untrusted.
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 
 const MAX_DEPTH: usize = 128;
 

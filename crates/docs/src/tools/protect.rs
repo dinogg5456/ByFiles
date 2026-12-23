@@ -2,7 +2,7 @@ use super::random;
 use crate::DocsConfig;
 use crate::pdf::PdfDoc;
 use crate::util::{failed, invalid};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use lopdf::encryption::crypt_filters::{Aes256CryptFilter, CryptFilter};
 use lopdf::{Document, EncryptionState, EncryptionVersion, Object, Permissions, StringFormat};
 use std::collections::BTreeMap;

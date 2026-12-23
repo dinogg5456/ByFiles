@@ -1,5 +1,5 @@
 //! Job queue: a fixed pool of threads, of which at most `limit` work at once.
-use bypdf_core::{ConvertError, ConvertJob, JobCtx, PdfTool, PdfToolRequest, Result};
+use byfiles_core::{ConvertError, ConvertJob, JobCtx, PdfTool, PdfToolRequest, Result};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};

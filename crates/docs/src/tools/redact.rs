@@ -10,7 +10,7 @@ use super::pages::{Item, flatten, outline, resolve_names, set_outline, subset};
 use super::stamp::{numbers, op};
 use super::{JobCtxPart, areas::by_page, bad_pdf, load_from, picture};
 use crate::pdf::PdfDoc;
-use bypdf_core::{Area, Result};
+use byfiles_core::{Area, Result};
 use image::{Rgb, RgbImage};
 use lopdf::content::Content;
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary, text_string};

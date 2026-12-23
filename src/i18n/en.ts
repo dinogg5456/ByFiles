@@ -1,9 +1,15 @@
+import { learnEn } from "./learn";
+import { officeEn } from "./office";
+import { sheetToolsEn } from "./sheetTools";
 import type { Dict } from "./es";
 
 const n = (count: number, one: string, many: string) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 const files = (count: number) => n(count, "file", "files");
 
 export const en: Dict = {
+  office: officeEn,
+  sheetTools: sheetToolsEn,
+  learn: learnEn,
   locale: "en",
   common: {
     cancel: "Cancel",
@@ -29,8 +35,8 @@ export const en: Dict = {
     supportedFiles: "Supported files",
   },
   window: { minimize: "Minimise", maximize: "Maximise", restore: "Restore", close: "Close", main: "Sections" },
-  nav: { convert: "Convert", pdf: "PDF tools", ocr: "Scan text", auto: "Automate", history: "History", settings: "Settings" },
-  boot: { failed: "ByPDF could not start", hint: "Close the app and open it again. If it keeps happening, reinstall ByPDF." },
+  nav: { convert: "Convert", office: "Word & Excel", pdf: "PDF tools", ocr: "Scan text", auto: "Automate", history: "History", settings: "Settings" },
+  boot: { failed: "ByFiles could not start", hint: "Close the app and open it again. If it keeps happening, reinstall ByFiles." },
   quit: {
     title: "Files are still converting",
     body: (count) => `Closing now stops ${n(count, "task", "tasks")}. Your originals are not touched.`,
@@ -80,7 +86,7 @@ export const en: Dict = {
   },
   password: {
     title: "Password protected file",
-    body: (name) => `Type the password of ${name} to open it. ByPDF does not store it.`,
+    body: (name) => `Type the password of ${name} to open it. ByFiles does not store it.`,
     unlock: "Continue",
   },
   shortcuts: {
@@ -137,7 +143,7 @@ export const en: Dict = {
     clearAll: "Empty the list",
     queue: "Files",
     selectForPreview: (name) => `View ${name}`,
-    rejected: (count) => `ByPDF cannot convert ${files(count)}`,
+    rejected: (count) => `ByFiles cannot convert ${files(count)}`,
     dismiss: "Dismiss",
     outputTo: "Save to",
     besideOriginal: "Next to the original",
@@ -283,7 +289,7 @@ export const en: Dict = {
     newPassword: "New password",
     repeatPassword: "Repeat the password",
     passwordMismatch: "The passwords do not match.",
-    passwordWarning: "Keep it somewhere safe: without it nobody can open the PDF, not even ByPDF.",
+    passwordWarning: "Keep it somewhere safe: without it nobody can open the PDF, not even ByFiles.",
     needPassword: "Type the password.",
     needRepeat: "Repeat the password to confirm it.",
     needText: "Type the watermark text.",
@@ -330,7 +336,7 @@ export const en: Dict = {
     use: "Use signature",
     whiteBackground: "Remove white background",
     emptyImage: "The image came out empty. Try keeping the background.",
-    memory: "It stays in memory only until you close ByPDF.",
+    memory: "It stays in memory only until you close ByFiles.",
     forget: "Forget signature",
     placeHere: "Put on this page",
     everyPage: "On every page",
@@ -387,7 +393,7 @@ export const en: Dict = {
   },
   ocr: {
     title: "Turn a scan into real text",
-    body: "ByPDF reads the text in photos and scanned documents so you can search, copy or edit it. It works offline.",
+    body: "ByFiles reads the text in photos and scanned documents so you can search, copy or edit it. It works offline.",
     dropTitle: "Drop scans or photos here",
     output: "What you want to get",
     outputs: {
@@ -405,7 +411,7 @@ export const en: Dict = {
   },
   auto: {
     title: "Watched folders",
-    body: "Leave a file in the folder and ByPDF converts it by itself, as long as the app is open.",
+    body: "Leave a file in the folder and ByFiles converts it by itself, as long as the app is open.",
     add: "Watch a folder",
     empty: "You are not watching any folder yet. It is handy, for example, to turn everything that comes from the scanner into PDF.",
     sentenceWhen: "When",
@@ -466,10 +472,10 @@ export const en: Dict = {
     openWhenDoneHint: "Opens the folder with the result when everything is finished.",
     windows: "Windows",
     shell: "Right-click menu",
-    shellHint: "Adds “Convert with ByPDF” to File Explorer.",
+    shellHint: "Adds “Convert with ByFiles” to File Explorer.",
     engines: "Conversion engines",
-    engineNames: { office: ["Microsoft Office", "Word, Excel and PowerPoint"], libreoffice: ["LibreOffice", "Alternative if you do not have Office"], docsNative: ["ByPDF Documents", "PDF, text, EPUB and OCR"], images: ["ByPDF Images", "Photos, icons and drawings"], ffmpeg: ["FFmpeg", "Audio and video"], sheets: ["ByPDF Sheets", "Excel, CSV and data"], archives: ["ByPDF Archives", "ZIP, 7Z, TAR and RAR"] },
-    enginesHint: "The programs that do the work. If one is missing, ByPDF uses another when it can.",
+    engineNames: { office: ["Microsoft Office", "Word, Excel and PowerPoint"], libreoffice: ["LibreOffice", "Alternative if you do not have Office"], docsNative: ["ByFiles Documents", "PDF, text, EPUB and OCR"], images: ["ByFiles Images", "Photos, icons and drawings"], ffmpeg: ["FFmpeg", "Audio and video"], sheets: ["ByFiles Sheets", "Excel, CSV and data"], archives: ["ByFiles Archives", "ZIP, 7Z, TAR and RAR"] },
+    enginesHint: "The programs that do the work. If one is missing, ByFiles uses another when it can.",
     available: "Available",
     missing: "Not available",
     increase: "Increase",

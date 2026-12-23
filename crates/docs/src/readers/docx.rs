@@ -1,6 +1,6 @@
 use crate::model::*;
 use crate::util::{Package, parse_xml, resolve_href};
-use bypdf_core::Result;
+use byfiles_core::Result;
 use roxmltree::Node;
 use std::collections::HashMap;
 use std::fs::File;

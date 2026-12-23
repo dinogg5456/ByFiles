@@ -1,5 +1,5 @@
 use super::table::{Cell, Sheet};
-use bypdf_core::{JobCtx, Result};
+use byfiles_core::{JobCtx, Result};
 use std::io::Write;
 
 const STYLE: &str = "body{font-family:'Segoe UI',system-ui,sans-serif;margin:2rem;color:#1c1c1c}\

@@ -2,7 +2,7 @@
 use super::com::{Apartment, Arg, ComError, Obj};
 use super::host::{Host, processes};
 use crate::util::failed;
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{RecvTimeoutError, channel};

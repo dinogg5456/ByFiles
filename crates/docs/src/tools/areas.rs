@@ -4,7 +4,7 @@ use super::stamp::{area, draw, numbers, op};
 use super::{JobCtxPart, bad_pdf, picture};
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use bypdf_core::{Area, ConvertError, Result};
+use byfiles_core::{Area, ConvertError, Result};
 use image::{DynamicImage, ImageFormat, ImageReader, Limits};
 use lopdf::Document;
 use std::io::Cursor;
@@ -89,11 +89,11 @@ pub fn sign(pdf: &mut Document, image: &str, areas: &[Area], ctx: &JobCtxPart) -
             operations.extend([
                 op("q", vec![]),
                 op("cm", numbers(&[iw, 0.0, 0.0, ih, x, y])),
-                op("Do", vec!["BypdfSign".into()]),
+                op("Do", vec!["ByfilesSign".into()]),
                 op("Q", vec![]),
             ]);
         }
-        draw(pdf, *page, operations, vec![("XObject", "BypdfSign", id.into())])?;
+        draw(pdf, *page, operations, vec![("XObject", "ByfilesSign", id.into())])?;
     }
     Ok(())
 }
