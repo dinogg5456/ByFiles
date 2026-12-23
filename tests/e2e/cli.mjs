@@ -18,4 +18,8 @@ check("merge and read back", () => { const m = run(["merge", "año.pdf", "año (
 check("compress", () => assert.equal(run(["compress", "año.pdf", "-o", "out"]).status, 0));
 check("one failure does not stop the rest", () => { const r = run(["convert", "missing.md", "año.md", "-t", "html"]); assert.equal(r.status, 1); assert.equal(r.files.length, 1); assert.match(r.stderr, /missing\.md/); });
 check("wildcards", () => { const r = run(["convert", "*.md", "-t", "txt", "-o", "wild"]); assert.equal(r.status, 0, r.stderr); assert.equal(r.files.length, 1); });
+writeFileSync(join(dir, "a.csv"), "Id,Nombre\n1,Ana\n2,Luis\n");
+writeFileSync(join(dir, "b.csv"), "Id,Nombre\n1,Ana\n2,Luisa\n");
+check("join, split and compare sheets", () => { for (const args of [["join-sheets", "a.csv", "b.csv", "--source"], ["split-sheet", "a.csv", "--column", "Nombre"], ["compare", "a.csv", "b.csv", "--key", "Id"]]) { const r = run([...args, "-o", "sheets"]); assert.equal(r.status, 0, r.stderr); assert.equal(r.files.length, args[0] === "split-sheet" ? 2 : 1); } });
+check("replace and fill", () => { const d = run(["convert", "año.md", "-t", "docx"]).files[0]; const r = run(["replace", d, "-f", "corazón", "-r", "mundo", "-o", "new"]); assert.equal(r.status, 0, r.stderr); assert.match(readFileSync(run(["convert", r.files[0], "-t", "txt"]).files[0], "utf8"), /mundo/); const f = run(["fill", d, "-l", "a.csv", "--field", "corazón=Nombre", "--name", "Hola {Nombre}", "-o", "new"]); assert.equal(f.status, 0, f.stderr); assert.ok(existsSync(join(f.files[0], "Hola Ana.docx"))); });
 check("wrong arguments", () => assert.equal(run(["convert", "año.md"]).status, 2));

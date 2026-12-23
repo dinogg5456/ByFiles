@@ -20,6 +20,7 @@ npm run tauri dev
 | `crates/docs` | PDF, Office, EPUB, OCR y herramientas PDF |
 | `crates/media` | Imágenes, audio y video |
 | `crates/data` | Hojas, datos y comprimidos |
+| `crates/office` | Texto dentro de Word, Excel y PowerPoint sin tocar el resto del archivo |
 | `crates/system` | Historial, ajustes, perfiles, carpetas vigiladas y menú del Explorador |
 | `src-tauri` | App: cola de trabajos, comandos, registro y `byfiles-cli` |
 | `src` | Interfaz en React y TypeScript |
@@ -54,6 +55,7 @@ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9333"
 .\target\debug\byfiles.exe
 node tests/e2e/routes.mjs C:\carpeta-vacia
 node tests/e2e/tools.mjs C:\carpeta-vacia
+node tests/e2e/office.mjs C:\carpeta-vacia
 node tests/e2e/system.mjs C:\carpeta-vacia
 ```
 

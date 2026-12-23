@@ -2,6 +2,23 @@
 
 Los números de versión siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.3.0
+
+ByPDF pasa a llamarse **ByFiles**. El instalador reemplaza a ByPDF y conserva el historial, los ajustes y los perfiles.
+
+### Nuevo
+
+- **Documentos a Excel:** marcas los datos en un documento y ByFiles los lee en los demás que tengan el mismo diseño.
+- **Excel a documentos:** una plantilla de Word y una lista generan un documento por fila, en Word o PDF.
+- Unir varios Excel, dividir uno y comparar dos versiones.
+- Buscar y reemplazar en muchos Word, Excel y PowerPoint a la vez.
+- Renombrar archivos según su contenido, con opción de deshacer.
+- Órdenes nuevas en la terminal: `join-sheets`, `split-sheet`, `compare`, `replace` y `fill`.
+
+### Cambiado
+
+- El programa de terminal se llama ahora `byfiles-cli` y la variable de la contraseña, `BYFILES_PASSWORD`. Los scripts que usaban `bypdf-cli` deben cambiarse.
+
 ## 0.2.0
 
 ### Nuevo
