@@ -1,15 +1,15 @@
-mod csv_io;
-mod infer;
+pub mod csv_io;
+pub mod infer;
 mod render;
-mod table;
-mod text;
+pub mod table;
+pub mod text;
 mod tree;
-mod workbook;
-mod xlsx_out;
+pub mod workbook;
+pub mod xlsx_out;
 mod xml_io;
 mod yaml_io;
 
-use bypdf_core::{ConvertError, ConvertJob, Engine, EngineStatus, Fidelity, JobCtx, OutputPlan, Result, Route};
+use byfiles_core::{ConvertError, ConvertJob, Engine, EngineStatus, Fidelity, JobCtx, OutputPlan, Result, Route};
 use serde_json::Value;
 use std::fs::{self, File};
 use std::io::{BufWriter, Write};
@@ -21,6 +21,29 @@ const STRUCTURED: [&str; 3] = ["json", "yaml", "xml"];
 
 /// Everything is parsed in memory, so a limit gives a clear message instead of an exhausted PC.
 const MAX_TEXT_INPUT: u64 = 2 << 30;
+
+/// A piece of the progress of a job, so that a step can count from 0 to 1.
+#[derive(Clone, Copy)]
+pub struct Span<'a> {
+    pub ctx: &'a JobCtx,
+    from: f32,
+    size: f32,
+}
+
+impl<'a> Span<'a> {
+    pub fn new(ctx: &'a JobCtx, from: f32, to: f32) -> Self {
+        Self { ctx, from, size: to - from }
+    }
+
+    pub fn part(&self, index: usize, count: usize) -> Self {
+        let size = self.size / count.max(1) as f32;
+        Self { ctx: self.ctx, from: self.from + size * index as f32, size }
+    }
+
+    pub fn progress(&self, fraction: f32, stage: &str) {
+        self.ctx.progress(self.from + self.size * fraction, stage);
+    }
+}
 
 pub struct SheetEngine;
 
@@ -70,7 +93,7 @@ impl Engine for SheetEngine {
     fn status(&self) -> EngineStatus {
         EngineStatus {
             id: self.id().into(),
-            label: "ByPDF Sheets".into(),
+            label: "ByFiles Sheets".into(),
             available: true,
             detail: env!("CARGO_PKG_VERSION").into(),
         }
@@ -137,7 +160,7 @@ fn convert(job: &ConvertJob, ctx: &JobCtx) -> Result<Vec<PathBuf>> {
         "xlsx" => {
             let sheets = content.into_sheets(&name);
             let out = plan.file_for(&job.input, "", "xlsx");
-            xlsx_out::write(&out, plan.staging(), sheets, ctx)?;
+            xlsx_out::write(&out, plan.staging(), &sheets, Span::new(ctx, 0.5, 0.9))?;
         }
         "html" | "md" => {
             let sheets = content.into_sheets(&name);
@@ -167,10 +190,7 @@ fn read(job: &ConvertJob, name: &str, delimiter: Option<u8>, ctx: &JobCtx) -> Re
     if WORKBOOKS.contains(&job.from) {
         return workbook::read(&job.input, job.from, ctx).map(Content::Sheets);
     }
-    if fs::metadata(&job.input)?.len() > MAX_TEXT_INPUT {
-        return Err(ConvertError::Unsupported("text files over 2 GB".into()));
-    }
-    let bytes = fs::read(&job.input)?;
+    let bytes = read_bytes(&job.input)?;
     ctx.check()?;
     ctx.progress(0.2, "reading");
     if job.from == "xml" {
@@ -186,6 +206,13 @@ fn read(job: &ConvertJob, name: &str, delimiter: Option<u8>, ctx: &JobCtx) -> Re
         "json" => serde_json::from_str(&text).map(Content::Tree).map_err(|e| ConvertError::InvalidInput(e.to_string())),
         _ => yaml_io::parse(&text).map(Content::Tree),
     }
+}
+
+pub fn read_bytes(input: &Path) -> Result<Vec<u8>> {
+    if fs::metadata(input)?.len() > MAX_TEXT_INPUT {
+        return Err(ConvertError::Unsupported("text files over 2 GB".into()));
+    }
+    Ok(fs::read(input)?)
 }
 
 fn write_tree(out: &Path, to: &str, value: &Value, ctx: &JobCtx) -> Result<()> {

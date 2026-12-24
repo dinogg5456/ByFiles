@@ -5,7 +5,7 @@ import { ConfirmDialog } from "../components/Dialog";
 import { FileName } from "../components/FileName";
 import { FormatBadge } from "../components/FormatBadge";
 import { useT, type Dict } from "../i18n";
-import type { HistoryItem, PdfTool } from "../lib/api";
+import type { HistoryItem, OfficeTool, PdfTool } from "../lib/api";
 import { backend } from "../lib/backend";
 import { formatDuration } from "../lib/display";
 import { notifyError, screenStore } from "../state/ui";
@@ -117,7 +117,7 @@ function HistoryRow({ item }: { item: HistoryItem }) {
         <span className="row-text">
           <FileName name={item.name} />
           <small>
-            {item.tool ? <span>{t.pdf.names[item.tool as PdfTool["kind"]] ?? item.tool}</span> : null}
+            {item.tool ? <span>{t.pdf.names[item.tool as PdfTool["kind"]] ?? t.office.jobs[item.tool as OfficeTool["kind"]] ?? item.tool}</span> : null}
             <span>{time}</span>
             {item.ok ? <span>{t.history.took(formatDuration(item.durationMs, t))}</span> : null}
           </small>

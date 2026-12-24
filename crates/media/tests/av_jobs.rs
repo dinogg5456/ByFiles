@@ -1,7 +1,7 @@
 //! Progress, cancellation, parallel jobs and engine lookup.
 mod common;
-use bypdf_core::*;
-use bypdf_media::{MediaConfig, engines};
+use byfiles_core::*;
+use byfiles_media::{MediaConfig, engines};
 use common::*;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};

@@ -5,7 +5,7 @@ use crate::readers::{self, html::Options};
 use crate::util::{decode_text, html_charset, invalid, read_file};
 use crate::writers::{docx, epub, html, image_ext, md, sheet, txt};
 use crate::{DocsConfig, images, raster};
-use bypdf_core::{
+use byfiles_core::{
     ConvertError, ConvertJob, ConvertOptions, Engine, EngineStatus, Fidelity, JobCtx, OcrMode, OutputPlan, Result,
     Route,
 };
@@ -65,7 +65,7 @@ impl Engine for Native {
         let ok = self.cfg.pdfium_dll.is_file();
         EngineStatus {
             id: self.id().into(),
-            label: "ByPDF".into(),
+            label: "ByFiles".into(),
             // Everything but PDF input works without Pdfium.
             available: true,
             detail: if ok { concat!("v", env!("CARGO_PKG_VERSION")).into() } else { "pdfium.dll not found".into() },

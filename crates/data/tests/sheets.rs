@@ -1,6 +1,6 @@
 mod common;
 
-use bypdf_core::{ConvertError, ConvertOptions, JobCtx};
+use byfiles_core::{ConvertError, ConvertOptions, JobCtx};
 use calamine::{Data, Reader, Xlsx, open_workbook};
 use common::Bench;
 use rust_xlsxwriter::{ExcelDateTime, Format, Formula, Workbook};
@@ -412,7 +412,7 @@ fn cancelling_leaves_nothing() {
 
 #[test]
 fn every_route_is_declared_once_and_never_to_itself() {
-    let routes: Vec<_> = bypdf_data::engines().iter().flat_map(|e| e.routes()).collect();
+    let routes: Vec<_> = byfiles_data::engines().iter().flat_map(|e| e.routes()).collect();
     let mut pairs: Vec<_> = routes.iter().map(|r| (r.from, r.to)).collect();
     assert!(pairs.iter().all(|(a, b)| a != b));
     let total = pairs.len();

@@ -1,6 +1,6 @@
 # Seguridad / Security
 
-**Español.** Si encuentras un fallo de seguridad, no abras un issue público. Usa **Security > Report a vulnerability** en este repositorio. Incluye la versión de ByPDF y los pasos para reproducirlo; no adjuntes documentos con datos personales.
+**Español.** Si encuentras un fallo de seguridad, no abras un issue público. Usa **Security > Report a vulnerability** en este repositorio. Incluye la versión de ByFiles y los pasos para reproducirlo; no adjuntes documentos con datos personales.
 
 Nos interesan sobre todo:
 
@@ -9,6 +9,6 @@ Nos interesan sobre todo:
 - Contraseñas o contenido de documentos que terminen en el registro, el historial o los ajustes.
 - Cualquier conexión a internet hecha por la app.
 
-**English.** Please do not open a public issue. Use **Security > Report a vulnerability** in this repository, with the ByPDF version and steps to reproduce. Do not attach documents with personal data.
+**English.** Please do not open a public issue. Use **Security > Report a vulnerability** in this repository, with the ByFiles version and steps to reproduce. Do not attach documents with personal data.
 
 Solo la última versión recibe correcciones. / Only the latest version gets fixes.

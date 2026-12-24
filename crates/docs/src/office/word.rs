@@ -1,10 +1,10 @@
 use super::com::{Arg, ComError, ComResult, Obj};
 use crate::util::failed;
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use std::path::Path;
 
 /// Given to every file so that Word fails instead of asking.
-pub const NO_PASSWORD: &str = "\u{b7}bypdf\u{b7}";
+pub const NO_PASSWORD: &str = "\u{b7}byfiles\u{b7}";
 
 const PDF: i32 = 17;
 

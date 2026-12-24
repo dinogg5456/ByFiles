@@ -1,6 +1,8 @@
 #![allow(dead_code)]
-use bypdf_core::*;
-use bypdf_docs::{DocsConfig, engines, run_pdf_tool};
+pub mod invoice;
+
+use byfiles_core::*;
+use byfiles_docs::{DocsConfig, engines, run_pdf_tool};
 use lopdf::content::{Content, Operation};
 use lopdf::{Document, Object, ObjectId, Stream, dictionary};
 use std::fs;
@@ -30,7 +32,7 @@ pub fn has_office() -> bool {
 }
 
 pub fn dir() -> tempfile::TempDir {
-    tempfile::Builder::new().prefix("bypdf test ñ ").tempdir().unwrap()
+    tempfile::Builder::new().prefix("byfiles test ñ ").tempdir().unwrap()
 }
 
 pub fn job(input: &Path, to: &str, out: &Path) -> ConvertJob {
@@ -74,7 +76,7 @@ fn timed(j: &ConvertJob, f: impl FnOnce(&ConvertJob) -> Result<Vec<PathBuf>>) ->
 pub fn assert_clean(dir: &Path) {
     for e in fs::read_dir(dir).unwrap() {
         let name = e.unwrap().file_name();
-        assert!(!name.to_string_lossy().starts_with(".bypdf-"), "left behind: {name:?}");
+        assert!(!name.to_string_lossy().starts_with(".byfiles-"), "left behind: {name:?}");
     }
 }
 
@@ -115,7 +117,7 @@ pub fn pdf_text_with(pdf: &Path, password: Option<&str>) -> String {
 }
 
 pub fn pages(pdf: &Path) -> u32 {
-    bypdf_docs::render_preview(&cfg(), pdf, 1, 60, None).unwrap().pages
+    byfiles_docs::render_preview(&cfg(), pdf, 1, 60, None).unwrap().pages
 }
 
 pub fn flat(s: &str) -> String {
@@ -130,7 +132,7 @@ pub fn has(text: &str, all: &[&str]) {
     }
 }
 
-fn latin(s: &str) -> Vec<u8> {
+pub fn latin(s: &str) -> Vec<u8> {
     s.chars().map(|c| u32::from(c).min(255) as u8).collect()
 }
 
@@ -195,7 +197,7 @@ pub fn picture(pdf: &Path, width: u32) -> image::RgbImage {
 }
 
 pub fn picture_of(pdf: &Path, page: u32, width: u32) -> image::RgbImage {
-    let p = bypdf_docs::render_preview(&cfg(), pdf, page, width, None).unwrap();
+    let p = byfiles_docs::render_preview(&cfg(), pdf, page, width, None).unwrap();
     image::load_from_memory(&p.png).unwrap().into_rgb8()
 }
 

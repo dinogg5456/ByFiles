@@ -2,7 +2,7 @@ use super::picture::{Jpeg, embed, embed_lossy, placement};
 use super::stamp::{numbers, op};
 use super::{bad_pdf, pages::set_tree};
 use crate::images::{Source, each_frame};
-use bypdf_core::{ConvertError, JobCtx, PageSize, Result, detect_format};
+use byfiles_core::{ConvertError, JobCtx, PageSize, Result, detect_format};
 use image::metadata::Orientation;
 use lopdf::content::Content;
 use lopdf::{Dictionary, Document, ObjectId, Stream, dictionary};

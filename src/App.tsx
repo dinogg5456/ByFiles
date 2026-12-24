@@ -14,6 +14,7 @@ import { screenStore, shortcutsStore, type ScreenId } from "./state/ui";
 
 const VIEWS: Record<ScreenId, ComponentType | LazyExoticComponent<ComponentType>> = {
   convert: ConvertScreen,
+  office: lazy(() => import("./screens/Office")),
   pdf: lazy(() => import("./screens/PdfTools")),
   ocr: lazy(() => import("./screens/Ocr")),
   auto: lazy(() => import("./screens/Automate")),
@@ -21,7 +22,7 @@ const VIEWS: Record<ScreenId, ComponentType | LazyExoticComponent<ComponentType>
   settings: lazy(() => import("./screens/Settings")),
 };
 /** Hidden, these keep half-finished work. The others load fresh data each time. */
-const KEPT: readonly ScreenId[] = ["convert", "pdf", "ocr"];
+const KEPT: readonly ScreenId[] = ["convert", "office", "pdf", "ocr"];
 
 function onKeyDown(event: KeyboardEvent) {
   if (event.altKey || document.querySelector("dialog[open]")) return;

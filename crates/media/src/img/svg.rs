@@ -1,5 +1,5 @@
 use super::source::MAX_PIXELS;
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use image::{DynamicImage, RgbaImage};
 use resvg::{tiny_skia, usvg};
 use std::sync::LazyLock;

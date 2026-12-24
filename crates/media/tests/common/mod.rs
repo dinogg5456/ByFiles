@@ -1,6 +1,6 @@
 #![allow(dead_code)]
-use bypdf_core::*;
-use bypdf_media::{MediaConfig, engines};
+use byfiles_core::*;
+use byfiles_media::{MediaConfig, engines};
 use image::{DynamicImage, Rgb, RgbImage, Rgba, RgbaImage};
 use std::path::{Path, PathBuf};
 use std::process::Command;

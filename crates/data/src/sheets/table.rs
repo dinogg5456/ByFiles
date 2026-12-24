@@ -1,4 +1,13 @@
 use std::borrow::Cow;
+use std::sync::Arc;
+
+/// How a workbook shows a value.
+#[derive(Debug, PartialEq)]
+pub struct NumFormat {
+    pub code: String,
+    /// Dates that follow the regional settings of each PC exist only as a number.
+    pub builtin: Option<u8>,
+}
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub enum Cell {
@@ -9,6 +18,8 @@ pub enum Cell {
     Bool(bool),
     /// ISO 8601 date, date and time, or time of day / duration (hours may pass 24).
     Date(String),
+    /// A number or date with its own format. Only the tools for workbooks ask for it.
+    Formatted(Box<Cell>, Arc<NumFormat>),
 }
 
 /// The first row holds the column names.
@@ -47,12 +58,18 @@ impl Cell {
         matches!(self, Self::Empty)
     }
 
+    /// Without its format.
+    pub fn plain(&self) -> &Cell {
+        if let Self::Formatted(cell, _) = self { cell } else { self }
+    }
+
     pub fn text(&self) -> Cow<'_, str> {
         match self {
             Self::Empty => Cow::Borrowed(""),
             Self::Text(s) | Self::Date(s) => Cow::Borrowed(s),
             Self::Number(n) => Cow::Owned(number_text(*n)),
             Self::Bool(b) => Cow::Borrowed(if *b { "true" } else { "false" }),
+            Self::Formatted(cell, _) => cell.text(),
         }
     }
 }

@@ -7,7 +7,7 @@ import { notifyError, screenStore, type ScreenId } from "../state/ui";
 import { Mark } from "./Brand";
 import { ConfirmDialog } from "./Dialog";
 
-export const SCREENS: ScreenId[] = ["convert", "pdf", "ocr", "auto", "history", "settings"];
+export const SCREENS: ScreenId[] = ["convert", "office", "pdf", "ocr", "auto", "history", "settings"];
 
 export function TitleBar() {
   const t = useT();
@@ -16,7 +16,7 @@ export function TitleBar() {
     <header className="titlebar" data-tauri-drag-region>
       <span className="brand" data-tauri-drag-region>
         <Mark size={21} />
-        ByPDF
+        ByFiles
       </span>
       <nav aria-label={t.window.main} data-tauri-drag-region>
         {SCREENS.map((id, i) => (

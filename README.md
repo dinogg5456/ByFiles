@@ -1,8 +1,8 @@
  <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" width="116" alt="ByPDF">
+<img src="src-tauri/icons/128x128@2x.png" width="116" alt="ByFiles">
 
-# ByPDF
+# ByFiles
 
 ### Todos tus archivos. Todas tus herramientas. Un solo lugar.
 
@@ -19,11 +19,11 @@ Convierte documentos, imágenes, audio y video directamente en tu PC con Windows
 
 <br>
 
-[**Descargar ByPDF**](../../releases) · [**Ver funcionalidades**](#funcionalidades) · [**English version**](README.en.md)
+[**Descargar ByFiles**](../../releases) · [**Ver funcionalidades**](#funcionalidades) · [**English version**](README.en.md)
 
 <br><br>
 
-<img src="docs/images/convertir.png" width="100%" alt="Interfaz principal de ByPDF">
+<img src="docs/images/convertir.png" width="100%" alt="Interfaz principal de ByFiles">
 
 <sub>Una experiencia de conversión diseñada para trabajar desde tu escritorio.</sub>
 
@@ -35,13 +35,34 @@ Convierte documentos, imágenes, audio y video directamente en tu PC con Windows
 
 Convertir archivos no debería significar abrir varias páginas web, subir documentos privados o instalar herramientas diferentes para cada tarea.
 
-**ByPDF reúne todo en una aplicación de escritorio.**
+**ByFiles reúne todo en una aplicación de escritorio.**
 
 Desde conversiones entre formatos hasta herramientas avanzadas para PDF, OCR y automatización de carpetas. Todo desde tu equipo.
 
 ## Funcionalidades
 
 <table>
+<tr>
+<td width="50%" valign="top">
+
+### Aprende con un ejemplo
+
+Marca la fecha, el cliente y el total en una factura, y ByFiles lee esos datos en las demás que tengan el mismo diseño y los pasa a Excel.
+
+También al revés: una plantilla de Word y una lista de Excel generan un documento por fila.
+
+</td>
+<td width="50%" valign="top">
+
+### Muchos Word y Excel a la vez
+
+- Unir y dividir hojas de Excel.
+- Comparar dos versiones y ver qué cambió.
+- Buscar y reemplazar en muchos archivos de Word, Excel y PowerPoint.
+- Renombrar documentos según su fecha, tipo y emisor.
+
+</td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
@@ -85,7 +106,7 @@ Convierte tus escaneos en PDF buscables, documentos Word o texto utilizando los 
 
 ### Automatización
 
-Deja que ByPDF se encargue de las tareas repetitivas:
+Deja que ByFiles se encargue de las tareas repetitivas:
 
 - Supervisión de carpetas.
 - Conversión automática de archivos nuevos.
@@ -98,7 +119,7 @@ Deja que ByPDF se encargue de las tareas repetitivas:
 
 ## Formatos compatibles
 
-ByPDF ofrece 341 combinaciones de conversión entre los formatos compatibles.
+ByFiles ofrece 341 combinaciones de conversión entre los formatos compatibles.
 
 | Categoría | Formatos |
 |:---|:---|
@@ -109,13 +130,29 @@ ByPDF ofrece 341 combinaciones de conversión entre los formatos compatibles.
 | Audio y video | MP3, WAV, FLAC, AAC, OGG, MP4, MKV, MOV, WebM, AVI |
 | Archivos comprimidos | ZIP, 7Z, TAR, TAR.GZ, RAR (solo lectura) |
 
-## Explora ByPDF
+## Explora ByFiles
 
 <div align="center">
 
+### Documentos a Excel
+
+<img src="docs/images/ejemplo.png" width="100%" alt="Datos marcados en una factura para pasarlos a Excel">
+
+<sub>Marca los datos en un documento y ByFiles los busca en los que se le parecen.</sub>
+
+<br><br>
+
+### Comparación de Excel
+
+<img src="docs/images/comparar.png" width="100%" alt="Diferencias entre dos versiones de un Excel">
+
+<sub>Celdas distintas, filas nuevas y filas quitadas entre dos versiones.</sub>
+
+<br><br>
+
 ### Conversión de archivos
 
-<img src="docs/images/convertir.png" width="100%" alt="Pantalla de conversión de ByPDF">
+<img src="docs/images/convertir.png" width="100%" alt="Pantalla de conversión de ByFiles">
 
 <sub>Selecciona tus archivos, configura el formato de salida y realiza tus conversiones.</sub>
 
@@ -131,7 +168,7 @@ ByPDF ofrece 341 combinaciones de conversión entre los formatos compatibles.
 
 ### Herramientas PDF
 
-<img src="docs/images/herramientas.png" width="100%" alt="Herramientas PDF de ByPDF">
+<img src="docs/images/herramientas.png" width="100%" alt="Herramientas PDF de ByFiles">
 
 <sub>Herramientas integradas para editar, organizar y proteger tus documentos.</sub>
 
@@ -139,7 +176,7 @@ ByPDF ofrece 341 combinaciones de conversión entre los formatos compatibles.
 
 ## Privacidad desde el diseño.
 
-Tus documentos pueden contener información personal, académica o empresarial. Por eso ByPDF está diseñado para procesarlos directamente en tu computadora.
+Tus documentos pueden contener información personal, académica o empresarial. Por eso ByFiles está diseñado para procesarlos directamente en tu computadora.
 
 | Principio | Implementación |
 |:---|:---|
@@ -147,7 +184,7 @@ Tus documentos pueden contener información personal, académica o empresarial. 
 | Sin cuentas | No necesitas registrarte. |
 | Sin telemetría | No recopila estadísticas de uso. |
 | Sin descargas en segundo plano | No realiza descargas automáticas en segundo plano. |
-| Archivos originales | Nunca se modifican. |
+| Archivos originales | No se modifican. Solo **Renombrar** cambia su nombre, y permite deshacerlo. |
 | Resultados | Nunca sobrescriben otros archivos. |
 | Contraseñas | No se almacenan. |
 | Registros de errores | No incluyen nombres de archivos. |
@@ -160,32 +197,44 @@ Para información sensible, utiliza esta herramienta en lugar de simplemente ocu
 
 ## Más allá de la interfaz gráfica.
 
-ByPDF también incluye `bypdf-cli.exe`, una herramienta de línea de comandos para automatizar conversiones y operaciones con documentos.
+ByFiles también incluye `byfiles-cli.exe`, una herramienta de línea de comandos para automatizar conversiones y operaciones con documentos.
 
 ### Ejemplos de uso
 
 ```powershell
 # Convertir Word a PDF
-bypdf-cli convert informe.docx --to pdf
+byfiles-cli convert informe.docx --to pdf
 
 # Convertir varias imágenes HEIC a JPG
-bypdf-cli convert *.heic --to jpg --quality 85 --out fotos
+byfiles-cli convert *.heic --to jpg --quality 85 --out fotos
 
 # Unir documentos PDF
-bypdf-cli merge portada.pdf informe.pdf --out final
+byfiles-cli merge portada.pdf informe.pdf --out final
+
+# Unir varios Excel en una sola tabla
+byfiles-cli join-sheets enero.xlsx febrero.xlsx --source
+
+# Comparar dos versiones de un Excel
+byfiles-cli compare antes.xlsx despues.xlsx --key Factura
+
+# Reemplazar un texto en muchos documentos
+byfiles-cli replace *.docx --find "2025" --replace "2026" --out nuevos
+
+# Crear un PDF por cada fila de una lista
+byfiles-cli fill contrato.docx --list clientes.xlsx --field "{{Nombre}}=Nombre" --pdf
 
 # Consultar formatos disponibles
-bypdf-cli formats pdf
+byfiles-cli formats pdf
 
 # Diagnosticar el entorno
-bypdf-cli doctor
+byfiles-cli doctor
 ```
 
 ### Diseñado para automatización
 
 - Los resultados se imprimen con una ruta por línea.
 - Devuelve el código de salida `1` cuando una operación falla.
-- Permite proporcionar contraseñas mediante la variable de entorno `BYPDF_PASSWORD`.
+- Permite proporcionar contraseñas mediante la variable de entorno `BYFILES_PASSWORD`.
 
 ## Instalación
 
@@ -202,13 +251,17 @@ bypdf-cli doctor
 ### Descargar
 
 1. Visita la sección [Releases](../../releases).
-2. Descarga el instalador de ByPDF.
+2. Descarga el instalador de ByFiles.
 3. Ejecuta el instalador.
-4. Abre ByPDF y comienza a trabajar.
+4. Abre ByFiles y comienza a trabajar.
 
 > **Aviso de Windows SmartScreen**
 >
 > El instalador todavía no cuenta con firma digital. Windows puede mostrar una advertencia al ejecutarlo. Puedes verificar la integridad del archivo comparándolo con los valores publicados en `SHA256SUMS.txt`.
+
+### Si venías de ByPDF
+
+ByFiles es el nombre nuevo de ByPDF. Al instalarlo se quita la versión anterior y se conservan el historial, los ajustes y los perfiles. Los scripts que usaban `bypdf-cli` deben cambiar a `byfiles-cli`.
 
 ### Compatibilidad con documentos de Office
 
@@ -216,7 +269,7 @@ Para obtener los mejores resultados al convertir archivos Word, Excel y PowerPoi
 
 LibreOffice también funciona como alternativa.
 
-Si ninguno está disponible, ByPDF utiliza su propio motor de conversión, que conserva el contenido y el formato básico.
+Si ninguno está disponible, ByFiles utiliza su propio motor de conversión, que conserva el contenido y el formato básico.
 
 ## Límites conocidos
 
@@ -224,6 +277,9 @@ La transparencia también forma parte del producto.
 
 | Herramienta | Consideración |
 |:---|:---|
+| Documentos a Excel | Necesita una plantilla por cada diseño. Para leer escaneos en español, instala ese idioma en Windows. En escaneos y fotos puede haber errores sin marcar: revisa los importes. |
+| Unir, dividir y comparar | Conservan los valores y el formato de los números, pero no las fórmulas, los colores ni los gráficos. |
+| Buscar y reemplazar | Cambia texto. No toca los números de las celdas, los gráficos ni las propiedades del archivo. |
 | PDF a Word | Reconstruye párrafos, tablas e imágenes. Diseños complejos pueden requerir ajustes manuales. |
 | Firmar | Inserta una imagen de tu firma. No es una firma digital basada en certificados. |
 | Recortar | Oculta los bordes, pero conserva el contenido subyacente. |
@@ -231,7 +287,7 @@ La transparencia también forma parte del producto.
 
 ## Desarrollo y compilación
 
-¿Quieres compilar ByPDF desde el código fuente?
+¿Quieres compilar ByFiles desde el código fuente?
 
 ### Requisitos de desarrollo
 
@@ -279,7 +335,7 @@ target\release\bundle\nsis
 
 </div>
 
-ByPDF utiliza:
+ByFiles utiliza:
 
 - **Rust:** lógica principal y procesamiento.
 - **Tauri:** infraestructura de la aplicación de escritorio.
@@ -288,13 +344,13 @@ ByPDF utiliza:
 
 ## Licencia
 
-El código fuente de ByPDF se distribuye bajo la [licencia MIT](LICENSE).
+El código fuente de ByFiles se distribuye bajo la [licencia MIT](LICENSE).
 
 Esta licencia no concede derechos sobre el nombre ni el logotipo de ByLabs, que son marcas de ByLabs.
 
 ## Componentes de terceros
 
-ByPDF utiliza:
+ByFiles utiliza:
 
 - [Tauri](https://tauri.app/)
 - [PDFium](https://pdfium.googlesource.com/pdfium/)
@@ -307,9 +363,9 @@ Las licencias y avisos correspondientes están disponibles en [`vendor/licenses`
 
 <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" width="64" alt="ByPDF">
+<img src="src-tauri/icons/128x128@2x.png" width="64" alt="ByFiles">
 
-# ByPDF
+# ByFiles
 
 **Tus archivos. Tu equipo. Tu control.**
 

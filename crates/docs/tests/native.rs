@@ -1,5 +1,5 @@
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use std::fs;
 use std::io::Read;
@@ -161,9 +161,9 @@ fn pdf_to_text_formats_and_pictures() {
     assert_eq!(image::image_dimensions(&out[0]).unwrap().0, 200);
     let slides = native(&pdf, "pptx", &d.path().join("p"));
     assert!(zip_text(&slides[0], "ppt/presentation.xml").contains("rId5"));
-    let p = bypdf_docs::render_preview(&cfg(), &pdf, 2, 300, None).unwrap();
+    let p = byfiles_docs::render_preview(&cfg(), &pdf, 2, 300, None).unwrap();
     assert_eq!((p.width, p.pages), (300, 3));
-    assert!(matches!(bypdf_docs::render_preview(&cfg(), &pdf, 4, 300, None), Err(ConvertError::InvalidOption(_))));
+    assert!(matches!(byfiles_docs::render_preview(&cfg(), &pdf, 4, 300, None), Err(ConvertError::InvalidOption(_))));
 }
 
 #[test]

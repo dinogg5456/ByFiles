@@ -1,10 +1,10 @@
-//! ByPDF media engines: images (native) and audio/video (FFmpeg as an external process).
+//! ByFiles media engines: images (native) and audio/video (FFmpeg as an external process).
 mod av;
 mod ffmpeg;
 mod img;
 mod process;
 
-use bypdf_core::{Engine, PreviewImage, Result};
+use byfiles_core::{Engine, PreviewImage, Result};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 

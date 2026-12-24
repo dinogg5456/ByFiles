@@ -3,7 +3,7 @@ use super::docx::usable;
 use super::{Pack, html, image_ext, now_iso};
 use crate::model::*;
 use crate::util::esc;
-use bypdf_core::Result;
+use byfiles_core::Result;
 use std::path::Path;
 
 const HEAD: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";

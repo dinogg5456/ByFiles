@@ -1,7 +1,7 @@
 use super::com::{Arg, ComResult, Obj};
 use super::word::{NO_PASSWORD, text};
 use crate::util::{decode_text, failed, read_file};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use std::path::Path;
 
 pub fn convert(excel: &Obj, input: &Path, output: &Path, to: &str, password: Option<&str>) -> Result<()> {

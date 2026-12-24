@@ -1,5 +1,5 @@
 //! JSON shapes shared with src/lib/api.ts.
-use bypdf_core::{ConvertError, ConvertOptions, Result, format_by_id};
+use byfiles_core::{ConvertError, ConvertOptions, ExtractField, Result, format_by_id};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -67,6 +67,15 @@ pub struct WatchRule {
     pub enabled: bool,
 }
 
+/// What a person taught with one document, to read the same data in others.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExtractTemplate {
+    pub id: String,
+    pub name: String,
+    pub fields: Vec<ExtractField>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HistoryItem {
@@ -106,6 +115,17 @@ impl Profile {
         check_text("name", &self.name)?;
         check_format(&self.to)?;
         Ok(Self { options: without_password(&self.options), ..self.clone() })
+    }
+}
+
+impl ExtractTemplate {
+    pub(crate) fn validated(&self) -> Result<()> {
+        check_text("id", &self.id)?;
+        check_text("name", &self.name)?;
+        if self.fields.is_empty() {
+            return Err(ConvertError::InvalidOption("fields is empty".into()));
+        }
+        self.fields.iter().try_for_each(|f| check_text("field name", &f.name))
     }
 }
 

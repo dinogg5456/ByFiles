@@ -1,7 +1,7 @@
 use super::tiff_pages::{self, TiffPage};
 use super::{color, decode_error, heif, svg, wic};
 use crate::ffmpeg::Ffmpeg;
-use bypdf_core::{ConvertError, ConvertOptions, JobCtx, Result};
+use byfiles_core::{ConvertError, ConvertOptions, JobCtx, Result};
 use fast_image_resize::{ResizeOptions, Resizer};
 use image::codecs::{gif::GifDecoder, webp::WebPDecoder};
 use image::metadata::Orientation;
@@ -201,7 +201,7 @@ impl Source {
         let Some(joined) = heif::join_extents(&self.bytes) else {
             return self.ffmpeg.decode_still(&self.path, alpha, ctx);
         };
-        let dir = tempfile::Builder::new().prefix("bypdf-").tempdir()?;
+        let dir = tempfile::Builder::new().prefix("byfiles-").tempdir()?;
         let copy = dir.path().join("image.heif");
         std::fs::write(&copy, joined)?;
         self.ffmpeg.decode_still(&copy, alpha, ctx)

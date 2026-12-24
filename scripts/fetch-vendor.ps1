@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path $PSScriptRoot -Parent
-$temp = Join-Path ([IO.Path]::GetTempPath()) "bypdf-vendor-$PID"
+$temp = Join-Path ([IO.Path]::GetTempPath()) "byfiles-vendor-$PID"
 
 function Get-Checked($Url, $Sha256, $Name) {
     $file = Join-Path $temp $Name

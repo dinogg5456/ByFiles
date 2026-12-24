@@ -2,7 +2,7 @@
 //! jobs advance page by page at the same time.
 use super::ffi::{self, Api, FileWrite, FormInfo, Handle, Matrix, RectF};
 use crate::util::{failed, invalid};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use image::{DynamicImage, RgbImage, RgbaImage};
 use std::collections::HashMap;
 use std::ffi::{CString, c_int, c_ulong, c_void};
@@ -125,6 +125,8 @@ pub struct Picture {
 pub struct RawPage {
     pub width: f32,
     pub height: f32,
+    /// Clockwise quarter turns from the page as displayed to this space, where the text runs level.
+    pub turned: u8,
     pub glyphs: Vec<Glyph>,
     /// Text not running left to right, in reading order.
     pub sideways: Vec<String>,
@@ -303,7 +305,9 @@ impl PdfDoc {
         }
         let mut frame = page.frame();
         let mut out = RawPage::default();
+        let shown = frame.turns;
         page.read_text(&mut frame, &mut out);
+        out.turned = (frame.turns + 4 - shown) % 4;
         (out.width, out.height) = frame.size();
         page.visit_objects(&mut |obj, kind, ctm| match kind {
             IMAGE => {

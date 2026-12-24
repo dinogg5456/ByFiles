@@ -1,5 +1,5 @@
 //! Runs FFmpeg without a window, without deadlocks, and never leaves it behind.
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader, Read};

@@ -17,7 +17,7 @@ use crate::DocsConfig;
 use crate::pages::parse_pages;
 use crate::pdf::PdfDoc;
 use crate::util::{failed, invalid};
-use bypdf_core::{ConvertError, JobCtx, OutputPlan, PdfInfo, PdfTool, PdfToolRequest, Result};
+use byfiles_core::{ConvertError, JobCtx, OutputPlan, PdfInfo, PdfTool, PdfToolRequest, Result};
 use lopdf::Document;
 use protect::Protection;
 use std::fs::{self, File};

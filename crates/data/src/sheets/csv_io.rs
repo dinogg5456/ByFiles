@@ -1,6 +1,7 @@
+use super::Span;
 use super::infer;
 use super::table::{Cell, Sheet};
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::Path;
@@ -22,22 +23,49 @@ pub fn delimiter_from_extension(input: &Path) -> Option<u8> {
 }
 
 pub fn read(text: &str, name: &str, delimiter: Option<u8>, ctx: &JobCtx) -> Result<Sheet> {
+    let mut raw = parse(text, delimiter, Span::new(ctx, 0.2, 0.45))?;
+    infer::infer(&mut raw.rows, raw.delimiter != b',');
+    Ok(Sheet { name: name.into(), rows: raw.rows })
+}
+
+/// The texts as they are in the file.
+pub struct Raw {
+    pub rows: Vec<Vec<Cell>>,
+    /// Row that Excel gives to each one, from 1: it shows the blank lines that the parser skips.
+    pub numbers: Vec<u32>,
+    pub delimiter: u8,
+}
+
+pub fn parse(text: &str, delimiter: Option<u8>, span: Span) -> Result<Raw> {
     let (declared, text) = excel_directive(text);
     let delimiter = delimiter.or(declared).unwrap_or_else(|| detect(text));
-    let mut rows = Vec::new();
+    let (mut rows, mut numbers, mut blank) = (Vec::new(), Vec::new(), 0);
     for (i, record) in reader(text, delimiter).records().enumerate() {
         if i % 1000 == 0 {
-            ctx.check()?;
+            span.ctx.check()?;
         }
         let record = record.map_err(|e| ConvertError::InvalidInput(e.to_string()))?;
+        let position = record.position().map_or(0, |p| p.byte() as usize);
+        blank += blank_lines(text.as_bytes(), position);
+        numbers.push(i as u32 + blank + 1);
         rows.push(record.iter().map(|f| if f.is_empty() { Cell::Empty } else { Cell::Text(f.into()) }).collect());
         if i % 10_000 == 0 {
-            let position = record.position().map_or(0, |p| p.byte());
-            ctx.progress(0.2 + 0.25 * position as f32 / text.len().max(1) as f32, "reading");
+            span.progress(position as f32 / text.len().max(1) as f32, "reading");
         }
     }
-    infer::infer(&mut rows, delimiter != b',');
-    Ok(Sheet { name: name.into(), rows })
+    Ok(Raw { rows, numbers, delimiter })
+}
+
+/// Line ends from `start` on, without the one that closes the previous record.
+fn blank_lines(text: &[u8], start: usize) -> u32 {
+    let closing = start > 0 && text[start - 1] == b'\r' && text.get(start) == Some(&b'\n');
+    let mut rest = &text[start + closing as usize..];
+    let mut count = 0;
+    while let Some(next) = rest.strip_prefix(b"\r\n").or_else(|| rest.strip_prefix(b"\n")) {
+        rest = next;
+        count += 1;
+    }
+    count
 }
 
 fn reader(text: &str, delimiter: u8) -> csv::Reader<&[u8]> {

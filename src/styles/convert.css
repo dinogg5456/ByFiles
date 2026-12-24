@@ -392,6 +392,9 @@ button.row-text {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.file-name > :last-child {
+  flex: none;
+}
 .row-actions {
   display: flex;
   flex: none;

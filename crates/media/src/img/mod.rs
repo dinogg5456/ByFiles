@@ -10,7 +10,7 @@ mod webp;
 mod wic;
 
 use crate::ffmpeg::Ffmpeg;
-use bypdf_core::{
+use byfiles_core::{
     ConvertError, ConvertJob, ConvertOptions, Engine, EngineStatus, Fidelity, JobCtx, OutputPlan, PreviewImage, Result,
     Route, format_by_id,
 };

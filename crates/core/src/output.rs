@@ -19,7 +19,7 @@ impl OutputPlan {
         fs::create_dir_all(output_dir)?;
         loop {
             let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let staging = output_dir.join(format!(".bypdf-{}-{n}", std::process::id()));
+            let staging = output_dir.join(format!(".byfiles-{}-{n}", std::process::id()));
             match fs::create_dir(&staging) {
                 Ok(()) => {
                     return Ok(Self { output_dir: output_dir.into(), staging, items: Vec::new() });
@@ -38,7 +38,7 @@ impl OutputPlan {
     /// Registers a file (or folder) named `name`, such as "report.docx", and returns the staging
     /// path to write it to. Names are sanitised; path separators cannot escape the output folder.
     pub fn file(&mut self, name: &str) -> PathBuf {
-        let name = sanitize(name);
+        let name = safe_name(name);
         let dir = self.staging.join(format!("o{}", self.items.len()));
         let _ = fs::create_dir_all(&dir);
         let path = dir.join(&name);
@@ -132,11 +132,21 @@ fn place(from: &Path, dir: &Path, name: &str) -> std::io::Result<PathBuf> {
     unreachable!()
 }
 
-fn sanitize(name: &str) -> String {
+/// A file name Windows accepts, without path separators.
+pub fn safe_name(name: &str) -> String {
     let clean: String =
         name.chars().map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { '_' } else { c }).take(180).collect();
     let clean = clean.trim_end_matches(['.', ' ']).to_string();
-    if clean.is_empty() { "output".into() } else { clean }
+    // Windows keeps these for devices, whatever the extension.
+    let base = clean.split('.').next().unwrap_or_default().trim_end().to_ascii_uppercase();
+    let numbered = |p| base.strip_prefix(p).is_some_and(|n: &str| n.len() == 1 && n.as_bytes()[0].is_ascii_digit());
+    if clean.is_empty() {
+        "output".into()
+    } else if ["CON", "PRN", "AUX", "NUL"].contains(&base.as_str()) || numbered("COM") || numbered("LPT") {
+        format!("_{clean}")
+    } else {
+        clean
+    }
 }
 
 #[cfg(test)]
@@ -145,7 +155,7 @@ mod tests {
 
     #[test]
     fn never_overwrites_and_cleans_up() {
-        let dir = std::env::temp_dir().join(format!("bypdf-core-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("byfiles-core-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("a.txt"), "original").unwrap();
         let mut p = OutputPlan::new(&dir).unwrap();

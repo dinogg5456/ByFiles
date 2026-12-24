@@ -3,7 +3,7 @@ use crate::pages::parse_pages;
 use crate::pdf::PdfDoc;
 use crate::util::{failed, temp_dir};
 use crate::{DocsConfig, native, office, tools};
-use bypdf_core::{ConvertError, ConvertJob, Engine, EngineStatus, Fidelity, JobCtx, OutputPlan, Result, Route};
+use byfiles_core::{ConvertError, ConvertJob, Engine, EngineStatus, Fidelity, JobCtx, OutputPlan, Result, Route};
 use std::fs;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};

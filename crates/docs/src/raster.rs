@@ -3,7 +3,7 @@ use crate::DocsConfig;
 use crate::pages::parse_pages;
 use crate::pdf::PdfDoc;
 use crate::util::failed;
-use bypdf_core::{ConvertJob, ConvertOptions, JobCtx, OutputPlan, PreviewImage, Result};
+use byfiles_core::{ConvertJob, ConvertOptions, JobCtx, OutputPlan, PreviewImage, Result};
 use image::codecs::jpeg::{JpegEncoder, PixelDensity};
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
 use image::{ExtendedColorType, ImageEncoder, ImageFormat, RgbImage};
@@ -107,7 +107,7 @@ pub fn pdf_to_pptx(cfg: &DocsConfig, job: &ConvertJob, ctx: &JobCtx) -> Result<V
 pub fn preview(cfg: &DocsConfig, path: &Path, page: u32, width: u32, password: Option<&str>) -> Result<PreviewImage> {
     let doc = PdfDoc::open(&cfg.pdfium_dll, path, password)?;
     let index = (page as usize).checked_sub(1).filter(|i| *i < doc.pages).ok_or_else(|| {
-        bypdf_core::ConvertError::InvalidOption(format!("page {page}: the document has {} page(s)", doc.pages))
+        byfiles_core::ConvertError::InvalidOption(format!("page {page}: the document has {} page(s)", doc.pages))
     })?;
     let (pw, ph) = doc.page_size(index)?;
     let width = width.clamp(16, 8000);

@@ -1,12 +1,14 @@
 use crate::app::{App, WorkRequest};
+use crate::office::{Rename, Renamed, rename};
 use crate::queue::{Job, Work};
 use base64::Engine as _;
-use bypdf_core::{
-    ConvertError, ConvertOptions, EngineStatus, FORMATS, Family, FormatInfo, PdfInfo, PdfToolRequest, Route,
-    detect_format,
+use byfiles_core::{
+    Area, CompareOptions, CompareReport, ConvertError, ConvertOptions, EngineStatus, ExtractField, ExtractedValue,
+    FORMATS, Family, FieldKind, FormatInfo, JobCtx, LearnedField, NameFacts, OfficeToolRequest, PdfInfo,
+    PdfToolRequest, ReplaceCount, ReplaceRule, Route, SheetInfo, detect_format,
 };
-use bypdf_system::{HistoryItem, Profile, Settings, WatchRule};
-use serde::Serialize;
+use byfiles_system::{ExtractTemplate, HistoryItem, Profile, Settings, WatchRule};
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tauri::{AppHandle, State};
@@ -30,7 +32,7 @@ impl From<ConvertError> for ApiError {
 pub type Api<T> = Result<T, ApiError>;
 pub type Shared<'a> = State<'a, Arc<App>>;
 
-pub async fn blocking<T: Send + 'static>(f: impl FnOnce() -> bypdf_core::Result<T> + Send + 'static) -> Api<T> {
+pub async fn blocking<T: Send + 'static>(f: impl FnOnce() -> byfiles_core::Result<T> + Send + 'static) -> Api<T> {
     tauri::async_runtime::spawn_blocking(f)
         .await
         .map_err(|e| ApiError { code: "failed", detail: e.to_string() })?
@@ -127,6 +129,133 @@ pub async fn enqueue_pdf_tool(app: Shared<'_>, request: PdfToolRequest, output_d
 }
 
 #[tauri::command]
+pub async fn enqueue_office_tool(app: Shared<'_>, request: OfficeToolRequest, output_dir: Option<PathBuf>) -> Api<Job> {
+    let first = request.inputs.first().ok_or_else(|| ConvertError::InvalidOption("no input files".into()))?;
+    let output_dir = app.output_dir(output_dir, first)?;
+    let mut jobs = app.queue().push(vec![Work::Office { request, output_dir }], None);
+    Ok(jobs.remove(0))
+}
+
+#[tauri::command]
+pub async fn sheet_info(path: PathBuf) -> Api<Vec<SheetInfo>> {
+    blocking(move || byfiles_data::tools::sheet_info(&path, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn compare_sheets(before: PathBuf, after: PathBuf, options: CompareOptions) -> Api<CompareReport> {
+    blocking(move || byfiles_data::tools::compare(&before, &after, &options, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn count_matches(path: PathBuf, rules: Vec<ReplaceRule>) -> Api<ReplaceCount> {
+    blocking(move || byfiles_office::count_matches(&path, &rules, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn template_text(path: PathBuf) -> Api<Vec<String>> {
+    blocking(move || byfiles_office::template_text(&path)).await
+}
+
+#[tauri::command]
+pub async fn viewable(app: Shared<'_>, path: PathBuf) -> Api<PathBuf> {
+    let app = app.inner().clone();
+    blocking(move || app.viewables.get(&app.registry, &path, None, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn learn_field(app: Shared<'_>, path: PathBuf, area: Area, password: Option<String>) -> Api<LearnedField> {
+    let app = app.inner().clone();
+    blocking(move || byfiles_docs::learn_field(&app.docs, &path, area, password.as_deref(), &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn extract_fields(
+    app: Shared<'_>,
+    path: PathBuf,
+    fields: Vec<ExtractField>,
+    password: Option<String>,
+) -> Api<Vec<ExtractedValue>> {
+    let app = app.inner().clone();
+    blocking(move || {
+        let (ctx, password) = (JobCtx::silent(), password.as_deref());
+        let path = app.viewables.get(&app.registry, &path, password, &ctx)?;
+        byfiles_docs::extract_fields(&app.docs, &path, &fields, password, &ctx)
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+pub struct TableColumn {
+    name: String,
+    kind: FieldKind,
+}
+
+#[tauri::command]
+pub async fn save_table(
+    app: Shared<'_>,
+    name: String,
+    columns: Vec<TableColumn>,
+    rows: Vec<Vec<String>>,
+    output_dir: PathBuf,
+) -> Api<Vec<PathBuf>> {
+    let app = app.inner().clone();
+    blocking(move || {
+        let columns: Vec<_> = columns.into_iter().map(|c| (c.name, c.kind)).collect();
+        let made = byfiles_data::tools::write_table(&name, &columns, &rows, &output_dir, &JobCtx::silent())?;
+        app.ignore_in_watches(&made);
+        Ok(made)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn extract_templates_list(app: Shared<'_>) -> Api<Vec<ExtractTemplate>> {
+    Ok(app.store.extract_templates()?)
+}
+
+#[tauri::command]
+pub async fn extract_template_save(app: Shared<'_>, template: ExtractTemplate) -> Api<()> {
+    Ok(app.store.save_extract_template(&template)?)
+}
+
+#[tauri::command]
+pub async fn extract_template_delete(app: Shared<'_>, id: String) -> Api<()> {
+    Ok(app.store.delete_extract_template(&id)?)
+}
+
+#[tauri::command]
+pub async fn name_facts(app: Shared<'_>, path: PathBuf, password: Option<String>) -> Api<NameFacts> {
+    let app = app.inner().clone();
+    blocking(move || {
+        let (ctx, password) = (JobCtx::silent(), password.as_deref());
+        match byfiles_docs::name_facts(&app.docs, &path, password, &ctx) {
+            Err(ConvertError::Unsupported(_)) => {
+                let path = app.viewables.get(&app.registry, &path, password, &ctx)?;
+                byfiles_docs::name_facts(&app.docs, &path, password, &ctx)
+            }
+            other => other,
+        }
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn rename_files(app: Shared<'_>, items: Vec<Rename>) -> Api<Vec<Renamed<ApiError>>> {
+    let app = app.inner().clone();
+    blocking(move || {
+        let done = items.iter().map(|item| match rename(item) {
+            Ok(to) => {
+                app.ignore_in_watches(std::slice::from_ref(&to));
+                Renamed { from: item.path.clone(), to: Some(to), error: None }
+            }
+            Err(e) => Renamed { from: item.path.clone(), to: None, error: Some(e.into()) },
+        });
+        Ok(done.collect())
+    })
+    .await
+}
+
+#[tauri::command]
 pub fn list_jobs(app: Shared<'_>) -> Vec<Job> {
     app.queue().list()
 }
@@ -152,8 +281,10 @@ pub async fn preview(app: Shared<'_>, path: PathBuf, page: u32, width: u32, pass
     let width = width.clamp(16, 4000);
     blocking(move || {
         let image = match detect_format(&path) {
-            Some(f) if f.id == "pdf" => bypdf_docs::render_preview(&app.docs, &path, page, width, password.as_deref())?,
-            Some(f) if f.family == Family::Image => bypdf_media::render_preview(&path, width)?,
+            Some(f) if f.id == "pdf" => {
+                byfiles_docs::render_preview(&app.docs, &path, page, width, password.as_deref())?
+            }
+            Some(f) if f.family == Family::Image => byfiles_media::render_preview(&path, width)?,
             _ => return Err(ConvertError::Unsupported("no preview for this file type".into())),
         };
         let data = base64::engine::general_purpose::STANDARD.encode(&image.png);
@@ -170,12 +301,12 @@ pub async fn preview(app: Shared<'_>, path: PathBuf, page: u32, width: u32, pass
 #[tauri::command]
 pub async fn pdf_info(app: Shared<'_>, path: PathBuf, password: Option<String>) -> Api<PdfInfo> {
     let app = app.inner().clone();
-    blocking(move || bypdf_docs::pdf_info(&app.docs, &path, password.as_deref())).await
+    blocking(move || byfiles_docs::pdf_info(&app.docs, &path, password.as_deref())).await
 }
 
 #[tauri::command]
 pub async fn ocr_languages() -> Api<Vec<String>> {
-    blocking(|| Ok(bypdf_docs::ocr_languages())).await
+    blocking(|| Ok(byfiles_docs::ocr_languages())).await
 }
 
 #[tauri::command]
@@ -234,13 +365,13 @@ pub async fn settings_set(app: Shared<'_>, settings: Settings) -> Api<()> {
 
 #[tauri::command]
 pub async fn shell_integration_get() -> bool {
-    bypdf_system::shell_integration_enabled()
+    byfiles_system::shell_integration_enabled()
 }
 
 #[tauri::command]
 pub async fn shell_integration_set(enabled: bool) -> Api<()> {
     let exe = std::env::current_exe().map_err(ConvertError::from)?;
-    Ok(bypdf_system::set_shell_integration(enabled, &exe)?)
+    Ok(byfiles_system::set_shell_integration(enabled, &exe)?)
 }
 
 #[tauri::command]
@@ -257,7 +388,7 @@ pub fn quit(handle: AppHandle) {
 pub async fn open_path(handle: AppHandle, path: PathBuf) -> Api<()> {
     // The page may only open documents and folders, never launch programs.
     if !path.is_dir() && detect_format(&path).is_none() {
-        return Err(ConvertError::Unsupported("this file type is not opened from ByPDF".into()).into());
+        return Err(ConvertError::Unsupported("this file type is not opened from ByFiles".into()).into());
     }
     handle
         .opener()
@@ -270,7 +401,7 @@ pub async fn reveal_path(handle: AppHandle, path: PathBuf) -> Api<()> {
     handle.opener().reveal_item_in_dir(existing(&path)?).map_err(|e| ConvertError::Failed(e.to_string()).into())
 }
 
-fn existing(path: &Path) -> bypdf_core::Result<&Path> {
+fn existing(path: &Path) -> byfiles_core::Result<&Path> {
     std::fs::metadata(path)?;
     Ok(path)
 }

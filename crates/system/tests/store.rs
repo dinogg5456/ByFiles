@@ -1,5 +1,5 @@
-use bypdf_core::{ConvertError, ConvertOptions};
-use bypdf_system::{HistoryItem, Language, Profile, Settings, Store, Theme, WatchRule};
+use byfiles_core::{ConvertError, ConvertOptions};
+use byfiles_system::{ExtractTemplate, HistoryItem, Language, Profile, Settings, Store, Theme, WatchRule};
 use serde_json::{Value, json};
 use std::fs;
 use std::path::Path;
@@ -184,7 +184,7 @@ fn old_history_is_dropped() {
 fn values_are_validated() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(dir.path()).unwrap();
-    let invalid = |r: bypdf_core::Result<()>| assert!(matches!(r, Err(ConvertError::InvalidOption(_))), "{r:?}");
+    let invalid = |r: byfiles_core::Result<()>| assert!(matches!(r, Err(ConvertError::InvalidOption(_))), "{r:?}");
     for parallel_jobs in [0, 1000] {
         invalid(store.save_settings(&Settings { parallel_jobs, ..Default::default() }));
     }
@@ -272,4 +272,28 @@ fn json_matches_the_frontend() {
     // As the frontend sends it: optional fields may be missing.
     let sent = json!({"id": "x", "name": "n", "folder": "C:\\a", "from": [], "to": "pdf", "options": {}, "outputDir": "", "enabled": true});
     serde_json::from_value::<WatchRule>(sent).unwrap();
+}
+
+#[test]
+fn keeps_what_was_taught_also_in_a_database_from_before() {
+    let dir = tempfile::tempdir().unwrap();
+    drop(Store::open(dir.path()).unwrap());
+    let db = rusqlite::Connection::open(dir.path().join("bypdf.db")).unwrap();
+    db.execute_batch("DROP TABLE extract_templates").unwrap();
+    drop(db);
+
+    let store = Store::open(dir.path()).unwrap();
+    let area = byfiles_core::Area { page: 1, x: 0.5, y: 0.1, width: 0.2, height: 0.02 };
+    let anchor = Some(byfiles_core::Anchor { text: "Total".into(), dx: 0.1, dy: 0.0 });
+    let field =
+        byfiles_core::ExtractField { name: "Total".into(), kind: byfiles_core::FieldKind::Number, area, anchor };
+    let mut template = ExtractTemplate { id: "a".into(), name: "Luz".into(), fields: vec![field] };
+    store.save_extract_template(&template).unwrap();
+    template.name = "Energía".into();
+    store.save_extract_template(&template).unwrap();
+    assert_eq!(store.extract_templates().unwrap(), [template.clone()]);
+    template.fields.clear();
+    assert!(store.save_extract_template(&template).is_err());
+    store.delete_extract_template("a").unwrap();
+    assert!(store.extract_templates().unwrap().is_empty());
 }

@@ -1,4 +1,4 @@
-// The UI talks to ByPDF only through this module. Outside Tauri (a plain browser) a simulated
+// The UI talks to ByFiles only through this module. Outside Tauri (a plain browser) a simulated
 // backend is loaded on demand, so the desktop app never downloads or runs it.
 import { api, type ApiError } from "./api";
 import { platform as native, type Platform } from "./platform";

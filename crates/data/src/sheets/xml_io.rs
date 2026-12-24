@@ -3,7 +3,7 @@
 //! resolved; a document type is skipped, so nothing external is ever loaded or expanded.
 use super::text;
 use super::tree::ATTRIBUTE;
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use quick_xml::escape::resolve_xml_entity;
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::{Reader, XmlVersion};

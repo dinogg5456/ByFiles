@@ -1,4 +1,4 @@
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use std::fs;
 use std::io::{Read, Seek};
 use std::path::Path;
@@ -13,7 +13,7 @@ pub fn invalid(e: impl std::fmt::Display) -> ConvertError {
 
 /// Short private folder, so Office never meets a path over 260 characters or a file in use.
 pub fn temp_dir() -> Result<tempfile::TempDir> {
-    Ok(tempfile::Builder::new().prefix("bypdf-").tempdir()?)
+    Ok(tempfile::Builder::new().prefix("byfiles-").tempdir()?)
 }
 
 pub fn read_file(path: &Path) -> Result<Vec<u8>> {

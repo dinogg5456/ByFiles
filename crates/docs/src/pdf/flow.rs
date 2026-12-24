@@ -7,7 +7,7 @@ use crate::DocsConfig;
 use crate::model::*;
 use crate::ocr::{OcrResult, Recognizer};
 use crate::pages::parse_pages;
-use bypdf_core::{ConvertOptions, JobCtx, OcrMode, Result};
+use byfiles_core::{ConvertOptions, JobCtx, OcrMode, Result};
 use image::RgbImage;
 use std::path::Path;
 use std::sync::Arc;
@@ -99,7 +99,7 @@ pub fn metrics(text: &str, r: &Rect) -> (f32, f32) {
     (size, r.y1 - size * bottom)
 }
 
-fn ocr_words(result: &OcrResult, k: f32) -> Vec<Word> {
+pub fn ocr_words(result: &OcrResult, k: f32) -> Vec<Word> {
     let median = |mut v: Vec<f32>| {
         v.sort_by(f32::total_cmp);
         v[v.len() / 2]

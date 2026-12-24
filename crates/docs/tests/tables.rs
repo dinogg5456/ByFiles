@@ -1,5 +1,5 @@
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use lopdf::{Document, Object, Stream, dictionary};
 use std::fs;
@@ -152,7 +152,7 @@ fn cancelling_midway_leaves_no_files() {
         password: None,
         passwords: vec![],
     };
-    let r = bypdf_docs::run_pdf_tool(&cfg(), &req, &out, &ctx());
+    let r = byfiles_docs::run_pdf_tool(&cfg(), &req, &out, &ctx());
     assert!(matches!(r, Err(ConvertError::Cancelled)), "{r:?}");
     assert_eq!(fs::read_dir(&out).map_or(0, |r| r.count()), 0);
 }

@@ -1,11 +1,13 @@
-//! Contract shared by every ByPDF engine. Engines depend on this crate only, never on each other.
+//! Contract shared by every ByFiles engine. Engines depend on this crate only, never on each other.
 mod formats;
+mod office;
 mod output;
 mod registry;
 mod tools;
 
 pub use formats::{FORMATS, Family, FormatInfo, detect_format, format_by_id};
-pub use output::OutputPlan;
+pub use office::*;
+pub use output::{OutputPlan, safe_name};
 pub use registry::Registry;
 pub use tools::{Area, PageSize, PdfInfo, PdfTool, PdfToolRequest, PreviewImage, WatermarkPosition};
 
@@ -156,6 +158,11 @@ impl JobCtx {
     /// For tests and headless use.
     pub fn silent() -> Self {
         Self::new(Arc::new(AtomicBool::new(false)), |_, _| {})
+    }
+
+    /// The same cancellation without progress, for a step inside a larger job.
+    pub fn quiet(&self) -> Self {
+        Self { cancelled: self.cancelled.clone(), progress: Arc::new(|_, _| {}) }
     }
 
     pub fn is_cancelled(&self) -> bool {

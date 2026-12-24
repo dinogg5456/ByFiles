@@ -1,4 +1,4 @@
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use serde::Deserialize;
 use serde::de::{DeserializeSeed, EnumAccess, Error, MapAccess, SeqAccess, VariantAccess, Visitor};
 use serde_json::{Map, Number, Value};

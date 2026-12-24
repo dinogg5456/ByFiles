@@ -1,11 +1,11 @@
 [package]
-name = "bypdf-docs"
-version = "0.2.0"
+name = "byfiles-docs"
+version = "0.3.0"
 license = "MIT"
 edition = "2024"
 
 [dependencies]
-bypdf-core = { path = "../core" }
+byfiles-core = { path = "../core" }
 base64 = "0.23"
 cfb = "0.17"
 chardetng = "1"

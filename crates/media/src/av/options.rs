@@ -1,5 +1,5 @@
 use super::probe::Probe;
-use bypdf_core::{ConvertError, ConvertOptions, Result};
+use byfiles_core::{ConvertError, ConvertOptions, Result};
 
 /// Options already checked against the file.
 #[derive(Debug, Clone, Default)]

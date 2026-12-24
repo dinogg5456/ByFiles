@@ -15,7 +15,7 @@ use crate::pages::parse_pages;
 use crate::pdf::PdfDoc;
 use crate::util::{failed, temp_dir};
 use crate::{DocsConfig, native, raster, tools};
-use bypdf_core::{
+use byfiles_core::{
     ConvertError, ConvertJob, ConvertOptions, Engine, EngineStatus, Fidelity, JobCtx, OcrMode, OutputPlan, Result,
     Route,
 };

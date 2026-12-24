@@ -1,5 +1,5 @@
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use std::path::{Path, PathBuf};
 

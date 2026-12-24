@@ -2,7 +2,7 @@ use super::pages::{Item, flatten, outline, resolve_names, set_outline, set_tree}
 use super::protect::Protection;
 use super::{Input, bad_pdf, load_from};
 use crate::DocsConfig;
-use bypdf_core::{ConvertError, JobCtx, OutputPlan, PdfToolRequest, Result};
+use byfiles_core::{ConvertError, JobCtx, OutputPlan, PdfToolRequest, Result};
 use lopdf::{Dictionary, Document, Object, dictionary, text_string};
 use std::collections::HashSet;
 

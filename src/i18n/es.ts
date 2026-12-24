@@ -1,3 +1,6 @@
+import { learnEs } from "./learn";
+import { officeEs } from "./office";
+import { sheetToolsEs } from "./sheetTools";
 import type { ErrorCode, Family, Fidelity } from "../lib/api";
 import type { OptionProblem } from "../lib/options";
 
@@ -5,6 +8,9 @@ const n = (count: number, one: string, many: string) => `${count.toLocaleString(
 const files = (count: number) => n(count, "archivo", "archivos");
 
 export const es = {
+  office: officeEs,
+  sheetTools: sheetToolsEs,
+  learn: learnEs,
   locale: "es" as string,
   common: {
     cancel: "Cancelar",
@@ -30,8 +36,8 @@ export const es = {
     supportedFiles: "Archivos compatibles",
   },
   window: { minimize: "Minimizar", maximize: "Maximizar", restore: "Restaurar", close: "Cerrar", main: "Secciones" },
-  nav: { convert: "Convertir", pdf: "Herramientas PDF", ocr: "Escanear texto", auto: "Automatizar", history: "Historial", settings: "Ajustes" },
-  boot: { failed: "ByPDF no pudo iniciar", hint: "Cierra la app y ábrela de nuevo. Si vuelve a pasar, reinstala ByPDF." },
+  nav: { convert: "Convertir", office: "Word y Excel", pdf: "Herramientas PDF", ocr: "Escanear texto", auto: "Automatizar", history: "Historial", settings: "Ajustes" },
+  boot: { failed: "ByFiles no pudo iniciar", hint: "Cierra la app y ábrela de nuevo. Si vuelve a pasar, reinstala ByFiles." },
   quit: {
     title: "Hay conversiones en marcha",
     body: (count: number) => `Si cierras ahora se ${count === 1 ? "detendrá" : "detendrán"} ${n(count, "tarea", "tareas")}. Los originales no se tocan.`,
@@ -84,7 +90,7 @@ export const es = {
   },
   password: {
     title: "Archivo con contraseña",
-    body: (name: string) => `Escribe la contraseña de ${name} para abrirlo. ByPDF no la guarda.`,
+    body: (name: string) => `Escribe la contraseña de ${name} para abrirlo. ByFiles no la guarda.`,
     unlock: "Continuar",
   },
   shortcuts: {
@@ -141,7 +147,7 @@ export const es = {
     clearAll: "Vaciar la lista",
     queue: "Archivos",
     selectForPreview: (name: string) => `Ver ${name}`,
-    rejected: (count: number) => `ByPDF no puede convertir ${files(count)}`,
+    rejected: (count: number) => `ByFiles no puede convertir ${files(count)}`,
     dismiss: "Cerrar aviso",
     outputTo: "Guardar en",
     besideOriginal: "Junto al original",
@@ -287,7 +293,7 @@ export const es = {
     newPassword: "Contraseña nueva",
     repeatPassword: "Repite la contraseña",
     passwordMismatch: "Las contraseñas no coinciden.",
-    passwordWarning: "Guárdala en un lugar seguro: sin ella nadie puede abrir el PDF, tampoco ByPDF.",
+    passwordWarning: "Guárdala en un lugar seguro: sin ella nadie puede abrir el PDF, tampoco ByFiles.",
     needPassword: "Escribe la contraseña.",
     needRepeat: "Repite la contraseña para confirmarla.",
     needText: "Escribe el texto de la marca.",
@@ -334,7 +340,7 @@ export const es = {
     use: "Usar firma",
     whiteBackground: "Quitar el fondo blanco",
     emptyImage: "La imagen quedó vacía. Prueba sin quitar el fondo.",
-    memory: "Se queda en la memoria solo hasta que cierres ByPDF.",
+    memory: "Se queda en la memoria solo hasta que cierres ByFiles.",
     forget: "Olvidar firma",
     placeHere: "Poner en esta página",
     everyPage: "En todas las páginas",
@@ -393,7 +399,7 @@ export const es = {
   },
   ocr: {
     title: "Convierte un escaneo en texto de verdad",
-    body: "ByPDF lee el texto de fotos y documentos escaneados para que puedas buscarlo, copiarlo o editarlo. Funciona sin internet.",
+    body: "ByFiles lee el texto de fotos y documentos escaneados para que puedas buscarlo, copiarlo o editarlo. Funciona sin internet.",
     dropTitle: "Suelta aquí escaneos o fotos",
     output: "Qué quieres obtener",
     outputs: {
@@ -411,7 +417,7 @@ export const es = {
   },
   auto: {
     title: "Carpetas vigiladas",
-    body: "Deja un archivo en la carpeta y ByPDF lo convierte solo, mientras la app esté abierta.",
+    body: "Deja un archivo en la carpeta y ByFiles lo convierte solo, mientras la app esté abierta.",
     add: "Vigilar una carpeta",
     empty: "Todavía no vigilas ninguna carpeta. Sirve, por ejemplo, para que todo lo que llega del escáner se vuelva PDF.",
     sentenceWhen: "Cuando llegue",
@@ -472,10 +478,10 @@ export const es = {
     openWhenDoneHint: "Abre la carpeta del resultado cuando acaba todo.",
     windows: "Windows",
     shell: "Menú del clic derecho",
-    shellHint: "Agrega “Convertir con ByPDF” al Explorador de archivos.",
+    shellHint: "Agrega “Convertir con ByFiles” al Explorador de archivos.",
     engines: "Motores de conversión",
-    engineNames: { office: ["Microsoft Office", "Word, Excel y PowerPoint"], libreoffice: ["LibreOffice", "Alternativa si no tienes Office"], docsNative: ["ByPDF Documentos", "PDF, texto, EPUB y OCR"], images: ["ByPDF Imágenes", "Fotos, iconos y dibujos"], ffmpeg: ["FFmpeg", "Audio y video"], sheets: ["ByPDF Hojas", "Excel, CSV y datos"], archives: ["ByPDF Comprimidos", "ZIP, 7Z, TAR y RAR"] } as Record<string, [string, string]>,
-    enginesHint: "Los programas que hacen el trabajo. Si falta uno, ByPDF usa otro cuando puede.",
+    engineNames: { office: ["Microsoft Office", "Word, Excel y PowerPoint"], libreoffice: ["LibreOffice", "Alternativa si no tienes Office"], docsNative: ["ByFiles Documentos", "PDF, texto, EPUB y OCR"], images: ["ByFiles Imágenes", "Fotos, iconos y dibujos"], ffmpeg: ["FFmpeg", "Audio y video"], sheets: ["ByFiles Hojas", "Excel, CSV y datos"], archives: ["ByFiles Comprimidos", "ZIP, 7Z, TAR y RAR"] } as Record<string, [string, string]>,
+    enginesHint: "Los programas que hacen el trabajo. Si falta uno, ByFiles usa otro cuando puede.",
     available: "Disponible",
     missing: "No disponible",
     increase: "Aumentar",

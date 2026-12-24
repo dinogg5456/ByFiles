@@ -8,6 +8,8 @@ import "./styles/convert.css";
 import "./styles/tools.css";
 import "./styles/pages.css";
 import "./styles/areas.css";
+import "./styles/sheet-tools.css";
+import "./styles/learn.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";

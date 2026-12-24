@@ -1,6 +1,6 @@
 //! Slow checks with realistic sizes: cargo test --test heavy -- --ignored --nocapture
 mod common;
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use std::time::Instant;
 
@@ -17,7 +17,7 @@ fn twelve_megapixel_photo() {
         println!("heic -> {to}: {:?}, {} KB", start.elapsed(), std::fs::metadata(out).unwrap().len() / 1024);
     }
     let start = Instant::now();
-    bypdf_media::render_preview(&photo, 400).unwrap();
+    byfiles_media::render_preview(&photo, 400).unwrap();
     println!("preview: {:?}", start.elapsed());
 }
 

@@ -1,8 +1,8 @@
  <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" width="112" alt="ByPDF — ByLabs">
+<img src="src-tauri/icons/128x128@2x.png" width="112" alt="ByFiles — ByLabs">
 
-# ByPDF
+# ByFiles
 
 ### One app. Every format. Your files stay yours.
 
@@ -17,11 +17,11 @@ A powerful desktop toolkit to convert documents, images, audio and video — dir
 [![Framework](https://img.shields.io/badge/Framework-Tauri-161B22?style=flat-square&logo=tauri&logoColor=FFC131)](https://tauri.app/)
 [![License](https://img.shields.io/badge/License-MIT-161B22?style=flat-square)](LICENSE)
 
-**[Download ByPDF](../../releases)** · **[Documentation](#documentation)** · **[Leer en español](README.md)**
+**[Download ByFiles](../../releases)** · **[Documentation](#documentation)** · **[Leer en español](README.md)**
 
 <br>
 
-<img src="docs/images/convertir.png" width="100%" alt="ByPDF — Conversion workspace">
+<img src="docs/images/convertir.png" width="100%" alt="ByFiles — Conversion workspace">
 
 <sub>Designed and developed by <strong>ByLabs</strong>.</sub>
 
@@ -31,7 +31,7 @@ A powerful desktop toolkit to convert documents, images, audio and video — dir
 
 ## The workspace your files deserve.
 
-ByPDF brings document conversion and PDF utilities into one desktop application. Instead of jumping between websites, uploading sensitive files and dealing with unnecessary steps, you can work directly from your computer.
+ByFiles brings document conversion and PDF utilities into one desktop application. Instead of jumping between websites, uploading sensitive files and dealing with unnecessary steps, you can work directly from your computer.
 
 Fast, practical and designed around one principle:
 
@@ -40,6 +40,27 @@ Fast, practical and designed around one principle:
 ## Everything in one place.
 
 <table>
+<tr>
+<td width="50%" valign="top">
+
+### Learns from one example
+
+Mark the date, customer and total on one invoice, and ByFiles reads them from the others with the same design into Excel.
+
+It also works the other way round: a Word template and an Excel list make one document per row.
+
+</td>
+<td width="50%" valign="top">
+
+### Many Word and Excel files at once
+
+- Join and split Excel sheets
+- Compare two versions and see what changed
+- Find and replace across Word, Excel and PowerPoint
+- Rename documents by date, type and issuer
+
+</td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
@@ -98,9 +119,25 @@ Extract text from photographs and scanned documents using the language resources
 
 <div align="center">
 
+### Documents to Excel
+
+<img src="docs/images/ejemplo.png" width="100%" alt="Data marked on an invoice to send to Excel">
+
+<sub>Mark the data on one document and ByFiles finds it in the ones that look like it.</sub>
+
+<br><br>
+
+### Comparing Excel files
+
+<img src="docs/images/comparar.png" width="100%" alt="Differences between two versions of an Excel file">
+
+<sub>Changed cells, new rows and removed rows between two versions.</sub>
+
+<br><br>
+
 ### Conversion workspace
 
-<img src="docs/images/convertir.png" width="100%" alt="ByPDF conversion interface">
+<img src="docs/images/convertir.png" width="100%" alt="ByFiles conversion interface">
 
 <sub>Convert your files through a unified desktop workspace.</sub>
 
@@ -108,7 +145,7 @@ Extract text from photographs and scanned documents using the language resources
 
 ### PDF tools
 
-<img src="docs/images/herramientas.png" width="100%" alt="ByPDF PDF utilities">
+<img src="docs/images/herramientas.png" width="100%" alt="ByFiles PDF utilities">
 
 <sub>Everything you need to manage your PDF documents.</sub>
 
@@ -116,17 +153,17 @@ Extract text from photographs and scanned documents using the language resources
 
 ## Privacy isn't an extra feature.
 
-It's how ByPDF works.
+It's how ByFiles works.
 
-ByPDF processes files locally on your computer. Your documents don't need to travel to an external server to be converted.
+ByFiles processes files locally on your computer. Your documents don't need to travel to an external server to be converted.
 
-| Privacy principle | How ByPDF handles it |
+| Privacy principle | How ByFiles handles it |
 |:---|:---|
 | Local processing | Operations run on your computer. |
 | No accounts | No registration required. |
 | No telemetry | No usage analytics or tracking. |
 | No background downloads | No automatic background downloads. |
-| Original files | Originals are never modified. |
+| Original files | Originals are not modified. Only **Rename** changes their names, and it can be undone. |
 | Output protection | Results never overwrite other files. |
 | Password handling | Passwords are not stored. |
 | Application logs | Logs do not contain file names. |
@@ -135,19 +172,21 @@ ByPDF processes files locally on your computer. Your documents don't need to tra
 
 ## Built for more than clicking buttons.
 
-ByPDF also includes a command-line interface for automation and advanced workflows.
+ByFiles also includes a command-line interface for automation and advanced workflows.
 
 ```powershell
-bypdf-cli convert report.docx --to pdf
+byfiles-cli convert report.docx --to pdf
+byfiles-cli compare before.xlsx after.xlsx --key Invoice
+byfiles-cli replace *.docx --find "2025" --replace "2026" --out new
 ```
 
 Explore the available commands:
 
 ```powershell
-bypdf-cli --help
+byfiles-cli --help
 ```
 
-Whether you prefer a graphical interface or terminal workflows, ByPDF gives you both.
+Whether you prefer a graphical interface or terminal workflows, ByFiles gives you both.
 
 ## Installation
 
@@ -160,34 +199,41 @@ Whether you prefer a graphical interface or terminal workflows, ByPDF gives you 
 | Administrator rights | Not required |
 | Office integration | Microsoft Office or LibreOffice recommended |
 
-### Get ByPDF
+### Get ByFiles
 
 1. Open the [Releases](../../releases) page.
 2. Download the latest Windows installer.
 3. Run the installer.
-4. Launch ByPDF and start working.
+4. Launch ByFiles and start working.
 
 > **Windows SmartScreen notice**
 >
-> ByPDF is not code-signed yet. Windows SmartScreen may display a warning during installation. You can verify the installer against the published `SHA256SUMS.txt` checksum file.
+> ByFiles is not code-signed yet. Windows SmartScreen may display a warning during installation. You can verify the installer against the published `SHA256SUMS.txt` checksum file.
+
+### Coming from ByPDF
+
+ByFiles is the new name of ByPDF. Its installer removes the old version and keeps your history, settings and profiles. Scripts that used `bypdf-cli` need to call `byfiles-cli`.
 
 ### Office compatibility
 
 For the best results when converting Word, Excel and PowerPoint documents, Microsoft Office or LibreOffice is recommended.
 
-When neither is available, ByPDF uses its own conversion engine, preserving content and basic formatting.
+When neither is available, ByFiles uses its own conversion engine, preserving content and basic formatting.
 
 ## Known limitations
 
 We believe in being transparent about what software can and cannot do.
 
+- **Documents to Excel:** Needs one template per design. Scans and photos may hold errors that are not marked, so check the amounts.
+- **Join, split and compare:** Keep values and number formats, but not formulas, colours or charts.
+- **Find and replace:** Changes text. Numbers in cells, charts and file properties stay as they are.
 - **PDF to Word:** Paragraphs, tables and images are reconstructed. Complex layouts may require manual adjustments.
 - **Signatures:** The signing tool places an image of your signature. It is not a certificate-based digital signature.
 - **Crop:** Cropping hides page margins but retains the underlying content in the file. Use Redact when permanently removing private information.
 
 ## Technology
 
-ByPDF is built with a modern desktop technology stack.
+ByFiles is built with a modern desktop technology stack.
 
 <div align="center">
 
@@ -202,7 +248,7 @@ ByPDF is built with a modern desktop technology stack.
 
 ## Build from source
 
-Want to build ByPDF yourself or contribute to development?
+Want to build ByFiles yourself or contribute to development?
 
 ### Prerequisites
 
@@ -241,13 +287,13 @@ For additional development information:
 
 ## Licensing
 
-ByPDF source code is distributed under the [MIT License](LICENSE).
+ByFiles source code is distributed under the [MIT License](LICENSE).
 
 The MIT License does not grant rights to the ByLabs name or logo, which are trademarks of ByLabs.
 
 ### Third-party components
 
-ByPDF bundles [FFmpeg](https://ffmpeg.org/) as a separate program under GPLv3.
+ByFiles bundles [FFmpeg](https://ffmpeg.org/) as a separate program under GPLv3.
 
 Third-party software licenses and notices are available in [`vendor/licenses`](vendor/licenses).
 
@@ -255,9 +301,9 @@ Third-party software licenses and notices are available in [`vendor/licenses`](v
 
 <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" width="64" alt="ByPDF icon">
+<img src="src-tauri/icons/128x128@2x.png" width="64" alt="ByFiles icon">
 
-### ByPDF
+### ByFiles
 
 **Less friction. More productivity. Full control.**
 

@@ -1,11 +1,11 @@
 [package]
-name = "bypdf-data"
-version = "0.2.0"
+name = "byfiles-data"
+version = "0.3.0"
 license = "MIT"
 edition = "2024"
 
 [dependencies]
-bypdf-core = { path = "../core" }
+byfiles-core = { path = "../core" }
 calamine = "0.40"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 csv = "1"

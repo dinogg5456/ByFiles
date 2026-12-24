@@ -1,7 +1,7 @@
 //! Title, author and the rest, kept the same in the two places where a PDF stores them.
 use super::bad_pdf;
 use crate::util::{decode_text, esc, parse_xml};
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary, text_string};
 use std::collections::HashSet;
 

@@ -3,6 +3,8 @@ import type {
   ApiError, ErrorCode, Family, FileInfo, FormatInfo, HistoryItem, Job, Preview, Profile, Route, Settings, WatchRule,
 } from "./api";
 import type { Backend } from "./backend";
+import { mockLearn } from "./mockLearn";
+import { mockSheets } from "./mockSheets";
 import { fileName, parentFolder } from "./paths";
 import type { DragEvent, Platform } from "./platform";
 
@@ -260,6 +262,15 @@ export const mockApi: Backend = {
     pump();
     return job;
   },
+  async runOfficeTool({ inputs, tool }) {
+    console.info("office tool", inputs, tool);
+    const from = detect(inputs[0]) ?? "xlsx";
+    const job = create({ inputs, from, to: tool.kind === "fillTemplate" ? tool.output : tool.kind === "replaceText" ? from : "xlsx", tool: tool.kind });
+    pump();
+    return job;
+  },
+  ...mockSheets,
+  ...mockLearn,
   jobs: async () => [...jobs.values()],
   async cancel(id) {
     update(id, { state: "cancelled", stage: "", errorCode: "cancelled" });
@@ -279,7 +290,7 @@ export const mockApi: Backend = {
     return { pages: pageCount(path), title: fileName(path).replace(/\.[^.]+$/, ""), author: "Ana Torres", subject: null, keywords: "informe, 2026", creator: "Microsoft Word 2024", encrypted: isLocked(path) };
   },
   appInfo: async () => ({ version: "0.1.0", tauri: "2.9.0", os: "Windows 11" }),
-  diagnostics: async () => "ByPDF 0.1.0\nTauri 2.9.0\nWindows 11\nffmpeg 8.0",
+  diagnostics: async () => "ByFiles 0.1.0\nTauri 2.9.0\nWindows 11\nffmpeg 8.0",
   openLogs: async () => console.info("logs"),
   openLicenses: async () => console.info("licenses"),
   async preview(path, page, width, password) {

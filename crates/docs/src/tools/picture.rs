@@ -1,7 +1,7 @@
 //! Pictures written into a PDF.
 use super::bad_pdf;
 use crate::util::failed;
-use bypdf_core::Result;
+use byfiles_core::Result;
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
 use image::metadata::Orientation;
 use image::{DynamicImage, ExtendedColorType, ImageEncoder};

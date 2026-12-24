@@ -1,5 +1,5 @@
-use crate::types::{HistoryItem, Profile, Settings, WatchRule};
-use bypdf_core::{ConvertError, ConvertOptions, Result};
+use crate::types::{ExtractTemplate, HistoryItem, Profile, Settings, WatchRule};
+use byfiles_core::{ConvertError, ConvertOptions, Result};
 use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, params};
 use serde::de::DeserializeOwned;
 use std::fs;
@@ -8,6 +8,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
+/// From when the app was called ByPDF; renaming it would lose the history.
 const FILE: &str = "bypdf.db";
 const VERSION: i64 = 1;
 const MAX_HISTORY: u32 = 5000;
@@ -23,6 +24,13 @@ CREATE TABLE history (id INTEGER PRIMARY KEY AUTOINCREMENT, finished_at INTEGER 
     input TEXT NOT NULL, source TEXT NOT NULL, target TEXT NOT NULL, tool TEXT, outputs TEXT NOT NULL,
     ok INTEGER NOT NULL, error_code TEXT, duration_ms INTEGER NOT NULL, search TEXT NOT NULL);
 CREATE INDEX history_by_date ON history (finished_at DESC, id DESC);
+";
+
+/// Added in 0.3.0. The version stays the same because older versions of the app simply ignore it;
+/// with a new number they would put the whole database aside.
+const EXTRA: &str = "
+CREATE TABLE IF NOT EXISTS extract_templates (position INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL, fields TEXT NOT NULL);
 ";
 
 /// Safe to share between threads behind an `Arc`.
@@ -131,6 +139,27 @@ impl Store {
 
     pub fn delete_profile(&self, id: &str) -> Result<()> {
         self.run("DELETE FROM profiles WHERE id = ?1", [id])
+    }
+
+    pub fn extract_templates(&self) -> Result<Vec<ExtractTemplate>> {
+        let all = self.list("SELECT * FROM extract_templates ORDER BY position", [], |r| {
+            Ok(ExtractTemplate { id: r.get("id")?, name: r.get("name")?, fields: from_json(r, "fields")? })
+        })?;
+        Ok(all)
+    }
+
+    /// Creates it, or replaces the one with the same id.
+    pub fn save_extract_template(&self, template: &ExtractTemplate) -> Result<()> {
+        template.validated()?;
+        self.run(
+            "INSERT INTO extract_templates (id, name, fields) VALUES (?1, ?2, ?3)
+             ON CONFLICT (id) DO UPDATE SET name = ?2, fields = ?3",
+            params![template.id, template.name, to_json(&template.fields)?],
+        )
+    }
+
+    pub fn delete_extract_template(&self, id: &str) -> Result<()> {
+        self.run("DELETE FROM extract_templates WHERE id = ?1", [id])
     }
 
     pub fn watches(&self) -> Result<Vec<WatchRule>> {
@@ -263,6 +292,7 @@ fn connect(path: &Path) -> std::result::Result<Connection, OpenError> {
         }
         _ => return Err(OpenError::Unusable("newer")),
     }
+    tx.execute_batch(EXTRA)?;
     tx.commit()?;
     Ok(db)
 }

@@ -1,7 +1,7 @@
 //! GIF and WebP animations, frame by frame so memory does not grow with their length.
 use super::source::{Source, resize, shrink_to};
 use super::{decode_error, encode_error, webp};
-use bypdf_core::{ConvertError, ConvertOptions, JobCtx, Result};
+use byfiles_core::{ConvertError, ConvertOptions, JobCtx, Result};
 use image::codecs::gif::{GifEncoder, Repeat};
 use image::metadata::LoopCount;
 use image::{AnimationDecoder, Delay, DynamicImage, Frame, Frames, RgbaImage};

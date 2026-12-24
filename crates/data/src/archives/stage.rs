@@ -1,6 +1,6 @@
 //! Unpacked entries, waiting on disk to be written in the target format.
 use super::path;
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{self, Read, Write};

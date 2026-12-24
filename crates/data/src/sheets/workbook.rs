@@ -1,16 +1,32 @@
-use super::table::{Cell, Sheet};
-use bypdf_core::{ConvertError, JobCtx, Result};
+use super::Span;
+use super::table::{Cell, NumFormat, Sheet};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use calamine::{Data, ExcelDateTime, Ods, OdsError, Reader, SheetType, Xls, XlsError, Xlsx, XlsxError};
 use std::fmt::Display;
 use std::fs::File;
 use std::io::{BufReader, Read, Seek};
 use std::path::Path;
+use std::sync::Arc;
 
 /// An .xlsx or .ods is a zip; this much XML inside means a bomb, or a file that would not fit in
 /// memory anyway.
 const MAX_UNPACKED: u64 = 4 << 30;
 
+/// Zero-based place of the first cell that has something.
+#[derive(Default)]
+pub struct Placed {
+    pub sheet: Sheet,
+    pub first_row: u32,
+    pub first_column: u32,
+}
+
 pub fn read(input: &Path, format: &str, ctx: &JobCtx) -> Result<Vec<Sheet>> {
+    let sheets = read_placed(input, format, false, Span::new(ctx, 0.0, 0.5))?;
+    Ok(sheets.into_iter().map(|p| p.sheet).collect())
+}
+
+/// `formats` keeps the number formats, which only .xlsx files give.
+pub fn read_placed(input: &Path, format: &str, formats: bool, span: Span) -> Result<Vec<Placed>> {
     let mut file = BufReader::new(File::open(input)?);
     if format != "xls" {
         check_container(&mut file)?;
@@ -22,21 +38,21 @@ pub fn read(input: &Path, format: &str, ctx: &JobCtx) -> Result<Vec<Sheet>> {
                 XlsxError::Password => ConvertError::Password,
                 e => damaged(e),
             })?;
-            read_sheets(book, ctx)
+            if formats { read_sheets(book, span, formatted) } else { read_sheets(book, span, values) }
         }
         "xls" => {
             let book = Xls::new(file).map_err(|e| match e {
                 XlsError::Password => ConvertError::Password,
                 e => damaged(e),
             })?;
-            read_sheets(book, ctx)
+            read_sheets(book, span, values)
         }
         _ => {
             let book = Ods::new(file).map_err(|e| match e {
                 OdsError::Password => ConvertError::Password,
                 e => damaged(e),
             })?;
-            read_sheets(book, ctx)
+            read_sheets(book, span, values)
         }
     }
 }
@@ -55,10 +71,11 @@ fn check_container(file: &mut (impl Read + Seek)) -> Result<()> {
     Ok(())
 }
 
-fn read_sheets<R: Read + Seek, B: Reader<R>>(mut book: B, ctx: &JobCtx) -> Result<Vec<Sheet>>
-where
-    B::Error: Display,
-{
+fn read_sheets<R: Read + Seek, B: Reader<R>>(
+    mut book: B,
+    span: Span,
+    read: impl Fn(&mut B, &str, &JobCtx) -> Result<Placed>,
+) -> Result<Vec<Placed>> {
     let names: Vec<String> = book
         .sheets_metadata()
         .iter()
@@ -67,15 +84,15 @@ where
         .collect();
     let mut sheets = Vec::new();
     for (i, name) in names.iter().enumerate() {
-        ctx.check()?;
-        ctx.progress(0.5 * i as f32 / names.len() as f32, "reading");
-        let range = book.worksheet_range(name).map_err(damaged)?;
-        let rows = range.rows().map(|row| trim(row.iter().map(cell).collect())).collect();
-        sheets.push(Sheet { name: name.clone(), rows });
+        span.ctx.check()?;
+        span.progress(i as f32 / names.len() as f32, "reading");
+        let mut placed = read(&mut book, name, span.ctx)?;
+        placed.sheet.name = name.clone();
+        sheets.push(placed);
     }
     // New workbooks often carry blank sheets, which would only make empty files.
-    if sheets.iter().any(|s| !s.rows.is_empty()) {
-        sheets.retain(|s| !s.rows.is_empty());
+    if sheets.iter().any(|s| !s.sheet.rows.is_empty()) {
+        sheets.retain(|s| !s.sheet.rows.is_empty());
     } else {
         sheets.truncate(1);
     }
@@ -83,6 +100,61 @@ where
         return Err(ConvertError::InvalidInput("the workbook has no sheets with cells".into()));
     }
     Ok(sheets)
+}
+
+fn values<R: Read + Seek, B: Reader<R>>(book: &mut B, name: &str, _: &JobCtx) -> Result<Placed>
+where
+    B::Error: Display,
+{
+    let range = book.worksheet_range(name).map_err(damaged)?;
+    let rows = range.rows().map(|row| trim(row.iter().map(cell).collect())).collect();
+    let (first_row, first_column) = range.start().unwrap_or_default();
+    Ok(Placed { sheet: Sheet { name: String::new(), rows }, first_row, first_column })
+}
+
+fn formatted<R: Read + Seek>(book: &mut Xlsx<R>, name: &str, ctx: &JobCtx) -> Result<Placed> {
+    let mut reader = book.worksheet_cells_reader(name).map_err(damaged)?;
+    let formats: Vec<Option<Arc<NumFormat>>> = reader.styles().iter().map(number_format).collect();
+    let mut cells = Vec::new();
+    while let Some((found, style)) = reader.next_cell_with_style_id().map_err(damaged)? {
+        if cells.len() % 50_000 == 0 {
+            ctx.check()?;
+        }
+        let value = cell(&Data::from(found.get_value().clone()));
+        let value = match (value, formats.get(style).cloned().flatten()) {
+            (Cell::Empty, _) => continue,
+            (value @ (Cell::Number(_) | Cell::Date(_)), Some(format)) => Cell::Formatted(Box::new(value), format),
+            (value, _) => value,
+        };
+        cells.push((found.get_position(), value));
+    }
+    let bounds = |f: fn(&(u32, u32)) -> u32| {
+        let all = || cells.iter().map(|(position, _)| f(position));
+        all().min().zip(all().max())
+    };
+    let (Some((first_row, last_row)), Some((first_column, _))) = (bounds(|p| p.0), bounds(|p| p.1)) else {
+        return Ok(Placed::default());
+    };
+    let mut rows = vec![Vec::new(); (last_row - first_row) as usize + 1];
+    let mut room = calamine::MAX_CELLS;
+    for ((row, column), value) in cells {
+        let row: &mut Vec<Cell> = &mut rows[(row - first_row) as usize];
+        let column = (column - first_column) as usize;
+        if column >= row.len() {
+            room = room
+                .checked_sub(column + 1 - row.len())
+                .ok_or_else(|| ConvertError::InvalidInput("the sheet has too many cells".into()))?;
+            row.resize(column + 1, Cell::Empty);
+        }
+        row[column] = value;
+    }
+    Ok(Placed { sheet: Sheet { name: String::new(), rows }, first_row, first_column })
+}
+
+fn number_format(style: &calamine::Style) -> Option<Arc<NumFormat>> {
+    let format = style.number_format.as_ref().filter(|f| !f.format_code.eq_ignore_ascii_case("general"))?;
+    let builtin = format.format_id.filter(|id| matches!(id, 14..=22 | 45..=47)).map(|id| id as u8);
+    Some(Arc::new(NumFormat { code: format.format_code.clone(), builtin }))
 }
 
 fn trim(mut row: Vec<Cell>) -> Vec<Cell> {

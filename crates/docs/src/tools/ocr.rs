@@ -6,7 +6,7 @@ use crate::ocr::{OcrResult, Recognizer};
 use crate::pdf::flow::{OCR_DPI, metrics};
 use crate::pdf::{PdfDoc, Rect};
 use crate::util::{failed, invalid};
-use bypdf_core::{ConvertError, JobCtx, Result};
+use byfiles_core::{ConvertError, JobCtx, Result};
 use lopdf::content::{Content, Operation};
 use lopdf::{Dictionary, Document, Object, Stream, dictionary};
 
@@ -48,7 +48,7 @@ pub fn add_layer(doc: &PdfDoc, pdf: &mut Document, language: Option<&str>, ctx: 
                 let size = size * ky;
                 let stretch = w.rect.w() * kx / (chars * 0.5 * size) * 100.0;
                 operations.extend([
-                    op("Tf", vec!["BypdfOcr".into(), size.into()]),
+                    op("Tf", vec!["ByfilesOcr".into(), size.into()]),
                     op("Tz", vec![stretch.into()]),
                     op("Tm", numbers(&[1.0, 0.0, 0.0, 1.0, w.rect.x0 * kx, a.height - baseline * ky])),
                     // The blank separates words when copying.
@@ -57,7 +57,7 @@ pub fn add_layer(doc: &PdfDoc, pdf: &mut Document, language: Option<&str>, ctx: 
             }
         }
         operations.push(op("ET", vec![]));
-        draw(pdf, *page, operations, vec![("Font", "BypdfOcr", font.into())])?;
+        draw(pdf, *page, operations, vec![("Font", "ByfilesOcr", font.into())])?;
     }
     if wanted == 0 {
         return Err(invalid("every page already has text"));

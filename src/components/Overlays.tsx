@@ -38,7 +38,7 @@ export function DropOverlay() {
     <div className="drop-overlay" aria-hidden>
       <p>
         <strong>{t.drop.release(count)}</strong>
-        {screen === "pdf" ? t.drop.pdf : screen === "ocr" ? t.drop.ocr : t.drop.convert}
+        {screen === "pdf" ? t.drop.pdf : screen === "ocr" ? t.drop.ocr : screen === "office" ? t.nav.office : t.drop.convert}
       </p>
     </div>
   );

@@ -1,5 +1,5 @@
 //! Page selections such as "1-3,7,10-".
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 
 fn bad(text: &str, why: &str) -> ConvertError {
     ConvertError::InvalidOption(format!("pages \"{text}\": {why}"))

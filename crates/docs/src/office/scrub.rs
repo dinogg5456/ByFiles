@@ -1,7 +1,7 @@
 //! Makes the private copy that Office opens, without links that would call home when opened.
 use crate::readers::{data_image, html as reader, local_image};
 use crate::util::{decode_text, esc, html_charset, invalid, read_file};
-use bypdf_core::Result;
+use byfiles_core::Result;
 use html5ever::serialize::{SerializeOpts, serialize};
 use html5ever::tendril::{StrTendril, TendrilSink};
 use markup5ever_rcdom::{Handle, NodeData, RcDom, SerializableHandle};
@@ -79,7 +79,7 @@ fn clean_rels(text: &str) -> Option<String> {
         if LINKED.iter().any(|l| kind.ends_with(&format!("/{l}"))) && is_remote(target.value()) {
             let whole = &text[target.range()];
             let quote = if whole.ends_with('\'') { '\'' } else { '"' };
-            out.replace_range(target.range(), &format!("Target={quote}file:///C:/bypdf-blocked{quote}"));
+            out.replace_range(target.range(), &format!("Target={quote}file:///C:/byfiles-blocked{quote}"));
             changed = true;
         }
     }

@@ -1,7 +1,7 @@
 //! Pictures to PDF, signing, cropping, metadata and passwords per file.
 mod common;
 use base64::prelude::{BASE64_STANDARD, Engine as _};
-use bypdf_core::*;
+use byfiles_core::*;
 use common::*;
 use image::metadata::Orientation;
 use image::{DynamicImage, ImageFormat, Rgb, RgbImage, Rgba, RgbaImage};
@@ -398,7 +398,7 @@ fn metadata_in_both_places() {
     let d = dir();
     let pdf = d.path().join("doc.pdf");
     with_metadata(&pdf);
-    let old = bypdf_docs::pdf_info(&cfg(), &pdf, None).unwrap();
+    let old = byfiles_docs::pdf_info(&cfg(), &pdf, None).unwrap();
     assert_eq!(
         (old.pages, old.title.as_deref(), old.creator.as_deref(), old.encrypted),
         (2, Some("Titulo viejo"), Some("Editor X"), false)
@@ -413,7 +413,7 @@ fn metadata_in_both_places() {
     };
     let title = "Año <nuevo> & 日本語 😀";
     let out = tool(&pdf, set(Some(title), None, Some("uno, dos"), false), d.path()).unwrap();
-    let new = bypdf_docs::pdf_info(&cfg(), &out[0], None).unwrap();
+    let new = byfiles_docs::pdf_info(&cfg(), &out[0], None).unwrap();
     assert_eq!(new.title.as_deref(), Some(title));
     assert_eq!(
         (new.author.as_deref(), new.keywords.as_deref(), new.creator.as_deref()),
@@ -425,12 +425,12 @@ fn metadata_in_both_places() {
     has(&pdf_text(&out[0]), &["Uno", "Dos"]);
 
     let out = tool(&pdf, set(None, Some(""), None, false), d.path()).unwrap();
-    let new = bypdf_docs::pdf_info(&cfg(), &out[0], None).unwrap();
+    let new = byfiles_docs::pdf_info(&cfg(), &out[0], None).unwrap();
     assert_eq!((new.title.as_deref(), new.author), (Some("Titulo viejo"), None));
     assert!(!xmp_of(&out[0]).unwrap().contains("Autora"));
 
     let out = tool(&pdf, set(Some("Limpio"), None, None, true), d.path()).unwrap();
-    let new = bypdf_docs::pdf_info(&cfg(), &out[0], None).unwrap();
+    let new = byfiles_docs::pdf_info(&cfg(), &out[0], None).unwrap();
     assert_eq!((new.title.as_deref(), new.author, new.creator), (Some("Limpio"), None, None));
     assert_eq!(xmp_of(&out[0]), None);
     let doc = Document::load(&out[0]).unwrap();
@@ -464,7 +464,7 @@ fn a_password_for_each_file() {
             password: None,
             passwords: passwords.iter().map(|p| p.map(Into::into)).collect(),
         };
-        bypdf_docs::run_pdf_tool(&cfg(), &req, &d.path().join("out"), &JobCtx::silent())
+        byfiles_docs::run_pdf_tool(&cfg(), &req, &d.path().join("out"), &JobCtx::silent())
     };
     let out = run(&[Some("clave á"), None, Some("otra")]).unwrap();
     has(&pdf_text_with(&out[0], Some("clave á")), &["Primero", "Segundo", "Tercero"]);
@@ -472,7 +472,7 @@ fn a_password_for_each_file() {
         let r = run(wrong);
         assert!(matches!(r, Err(ConvertError::Password)), "{r:?}");
     }
-    let info = |p| bypdf_docs::pdf_info(&cfg(), &a, p);
+    let info = |p| byfiles_docs::pdf_info(&cfg(), &a, p);
     assert!(info(Some("clave á")).unwrap().encrypted);
     assert!(matches!(info(None), Err(ConvertError::Password)));
 }
@@ -493,7 +493,7 @@ fn protection_and_cancelling() {
     for t in [sign.clone(), redact.clone(), crop, metadata] {
         assert!(matches!(tool(&locked, t.clone(), d.path()), Err(ConvertError::Password)));
         let out = tool_with(&[&locked], t, d.path(), Some("clave")).unwrap();
-        assert!(matches!(bypdf_docs::pdf_info(&cfg(), &out[0], None), Err(ConvertError::Password)));
+        assert!(matches!(byfiles_docs::pdf_info(&cfg(), &out[0], None), Err(ConvertError::Password)));
         has(&pdf_text_with(&out[0], Some("clave")), &["Dos", "Tres"]);
     }
     let from = PdfTool::FromImages { page_size: PageSize::Fit, margin: 0.0 };
@@ -504,7 +504,7 @@ fn protection_and_cancelling() {
         // Midway, at the first progress of the work itself.
         let ctx = JobCtx::new(flag, move |f, _| stop.store(f > 0.0, Ordering::Relaxed));
         let req = PdfToolRequest { inputs: vec![input.clone(); 3], tool: t, password: None, passwords: vec![] };
-        let r = bypdf_docs::run_pdf_tool(&cfg(), &req, &out, &ctx);
+        let r = byfiles_docs::run_pdf_tool(&cfg(), &req, &out, &ctx);
         assert!(matches!(r, Err(ConvertError::Cancelled)), "{r:?}");
         assert_eq!(fs::read_dir(&out).map_or(0, |r| r.count()), 0);
     }

@@ -2,7 +2,7 @@
 use crate::pdf::flow::PdfContent;
 use crate::pdf::layout::Flow;
 use crate::util::failed;
-use bypdf_core::{ConvertError, Result};
+use byfiles_core::{ConvertError, Result};
 use rust_xlsxwriter::{Format, FormatAlign, Workbook};
 use std::path::Path;
 

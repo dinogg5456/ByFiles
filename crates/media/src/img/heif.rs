@@ -159,7 +159,7 @@ pub fn merge(color: &DynamicImage, alpha: &DynamicImage) -> DynamicImage {
 mod tests {
     use super::*;
     use crate::ffmpeg::Ffmpeg;
-    use bypdf_core::JobCtx;
+    use byfiles_core::JobCtx;
 
     #[test]
     fn avif_with_exif_opens_in_ffmpeg_and_keeps_it() {

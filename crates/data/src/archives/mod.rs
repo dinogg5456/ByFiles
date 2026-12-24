@@ -8,7 +8,7 @@ mod stage;
 mod tarball;
 mod zipfile;
 
-use bypdf_core::{
+use byfiles_core::{
     ConvertError, ConvertJob, Engine, EngineStatus, Fidelity, JobCtx, OutputPlan, Result, Route, format_by_id,
 };
 use stage::{Limits, Stage};
@@ -33,7 +33,7 @@ impl Engine for ArchiveEngine {
     fn status(&self) -> EngineStatus {
         EngineStatus {
             id: self.id().into(),
-            label: "ByPDF Archives".into(),
+            label: "ByFiles Archives".into(),
             available: true,
             detail: env!("CARGO_PKG_VERSION").into(),
         }

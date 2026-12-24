@@ -1,7 +1,7 @@
 //! Limits that would need gigabytes to reach through the public API.
 use super::stage::Limits;
 use super::*;
-use bypdf_core::{ConvertOptions, format_by_id};
+use byfiles_core::{ConvertOptions, format_by_id};
 use std::io::Write;
 use std::path::Path;
 

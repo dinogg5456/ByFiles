@@ -2,6 +2,7 @@ pub mod app;
 pub mod cli;
 mod commands;
 mod diagnostics;
+pub mod office;
 pub mod queue;
 
 use app::App;
@@ -20,7 +21,7 @@ fn remove_stale_temp() {
     let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
     for entry in entries.flatten() {
         let ours =
-            entry.file_name().to_string_lossy().starts_with("bypdf-") && entry.file_type().is_ok_and(|t| t.is_dir());
+            entry.file_name().to_string_lossy().starts_with("byfiles-") && entry.file_type().is_ok_and(|t| t.is_dir());
         let old = entry
             .metadata()
             .and_then(|m| m.modified())
@@ -49,7 +50,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|tauri_app| {
             diagnostics::log_panics();
-            log::info!("ByPDF {} started", env!("CARGO_PKG_VERSION"));
+            log::info!("ByFiles {} started", env!("CARGO_PKG_VERSION"));
             let handle = tauri_app.handle().clone();
             let files = files_from_args(std::env::args(), std::env::current_dir().unwrap_or_default());
             let app = App::start(
@@ -59,6 +60,11 @@ pub fn run() {
                 files,
             )?;
             tauri_app.manage(app);
+            if let Ok(exe) = std::env::current_exe()
+                && let Err(e) = byfiles_system::migrate_shell_integration(&exe)
+            {
+                log::warn!("the Explorer menu was not migrated: {}", e.code());
+            }
             std::thread::spawn(remove_stale_temp);
             Ok(())
         })
@@ -79,6 +85,20 @@ pub fn run() {
             commands::inspect_paths,
             commands::enqueue,
             commands::enqueue_pdf_tool,
+            commands::enqueue_office_tool,
+            commands::sheet_info,
+            commands::compare_sheets,
+            commands::count_matches,
+            commands::template_text,
+            commands::viewable,
+            commands::learn_field,
+            commands::extract_fields,
+            commands::save_table,
+            commands::extract_templates_list,
+            commands::extract_template_save,
+            commands::extract_template_delete,
+            commands::name_facts,
+            commands::rename_files,
             commands::list_jobs,
             commands::cancel_job,
             commands::retry_job,
@@ -108,12 +128,13 @@ pub fn run() {
             commands::reveal_path,
         ])
         .build(tauri::generate_context!())
-        .expect("ByPDF could not start")
+        .expect("ByFiles could not start")
         .run(|handle, event| {
             if let RunEvent::Exit = event
                 && let Some(app) = handle.try_state::<Arc<App>>()
             {
                 app.queue().shutdown(Duration::from_secs(5));
+                app.viewables.clear();
             }
         });
 }

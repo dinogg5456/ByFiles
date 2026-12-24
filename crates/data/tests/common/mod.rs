@@ -1,5 +1,5 @@
 #![allow(dead_code)]
-use bypdf_core::{ConvertError, ConvertJob, ConvertOptions, JobCtx, Registry, Result, detect_format, format_by_id};
+use byfiles_core::{ConvertError, ConvertJob, ConvertOptions, JobCtx, Registry, Result, detect_format, format_by_id};
 use std::fs;
 use std::path::{Path, PathBuf};
 use tempfile::TempDir;
@@ -12,7 +12,7 @@ pub struct Bench {
 impl Bench {
     pub fn new() -> Self {
         let mut registry = Registry::default();
-        bypdf_data::engines().into_iter().for_each(|e| registry.add(e));
+        byfiles_data::engines().into_iter().for_each(|e| registry.add(e));
         // Accents and spaces in every path of every test.
         Self { dir: tempfile::Builder::new().prefix("Año nuevo ").tempdir().unwrap(), registry }
     }
@@ -46,7 +46,7 @@ impl Bench {
         let result = self.registry.convert(&self.job(input, to, options), ctx);
         assert_eq!(before, fs::read(input).ok(), "the input changed");
         let leftovers = fs::read_dir(self.out())
-            .map(|d| d.flatten().filter(|e| e.file_name().to_string_lossy().starts_with(".bypdf")).count());
+            .map(|d| d.flatten().filter(|e| e.file_name().to_string_lossy().starts_with(".byfiles")).count());
         assert_eq!(leftovers.unwrap_or(0), 0, "staging left behind");
         result
     }
