@@ -72,6 +72,10 @@ impl Hints {
         }
     }
 
+    pub fn has_spanish(&self) -> bool {
+        self.spanish > 0
+    }
+
     pub fn merge(&mut self, o: &Hints) {
         for i in 0..2 {
             self.decimal[i] += o.decimal[i];

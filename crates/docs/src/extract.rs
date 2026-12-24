@@ -130,7 +130,13 @@ pub fn name_facts(cfg: &DocsConfig, path: &Path, password: Option<&str>, ctx: &J
 }
 
 fn read_facts(src: &Source) -> NameFacts {
-    facts::read(&(0..src.pages.min(3)).filter_map(|p| src.get(p)).collect::<Vec<_>>())
+    let mut facts = facts::read(&(0..src.pages.min(3)).filter_map(|p| src.get(p)).collect::<Vec<_>>());
+    if src.get(0).is_some_and(|p| src.loses_accents(0, &p.hints)) {
+        // A misspelt name in a file is worse than none.
+        facts.issuer = facts.issuer.filter(|t| !has_name(t));
+        facts.title = facts.title.filter(|t| !has_name(t));
+    }
+    facts
 }
 
 /// The page of the area, from zero.
@@ -302,9 +308,26 @@ fn extract(src: &mut Source, f: &ExtractField, home: usize, ctx: &JobCtx) -> Res
     }
     let mut sure = best.clear && best.cost < 0.75 && !rival && reading.fits && reading.sure;
     if sure && page.is_scan() {
-        sure = confirmed(src, best.page, &reading, f.kind, &hints)?;
+        let misspelt = f.kind == FieldKind::Text && has_name(&reading.text) && src.loses_accents(best.page, &hints);
+        sure = !misspelt && confirmed(src, best.page, &reading, f.kind, &hints)?;
     }
     Ok(finish(page, best.page, reading, if sure { Certainty::Sure } else { Certainty::Doubt }))
+}
+
+/// Whether the text has words that could carry accents, unlike "FEV 7592".
+fn has_name(text: &str) -> bool {
+    let word = |w: &str| w.chars().filter(|c| c.is_alphabetic()).count() >= 4 && !label::has_digit(w);
+    !label::has_digit(text) || text.split_whitespace().any(word)
+}
+
+#[test]
+fn names_and_codes() {
+    for t in ["Ferreteria El Tornillo", "Luz Gil", "Hotel 5 Estrellas"] {
+        assert!(has_name(t), "{t}");
+    }
+    for t in ["FEV 7592", "2026-0457", "B-12345678"] {
+        assert!(!has_name(t), "{t}");
+    }
 }
 
 /// Whether recognising only the value gives the same.
@@ -384,6 +407,10 @@ fn confusable(text: &str) -> bool {
     if text.split_whitespace().any(lone) {
         return true;
     }
+    // "16+1-25" for "16-7-25".
+    if text.trim_start().chars().skip(1).any(|c| c == '+') {
+        return true;
+    }
     // "1 1324" for "11324".
     let words: Vec<&str> = text.split_whitespace().collect();
     let digit = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit());
@@ -400,8 +427,18 @@ fn confusable(text: &str) -> bool {
 
 #[test]
 fn codes_easily_misread() {
-    for t in ["p 16857", "P 16857", "PI 5237", "P1523", "1 1324", "po 7944", "Norte SA.S.", "24/0112027", "1310712027"]
-    {
+    for t in [
+        "p 16857",
+        "P 16857",
+        "PI 5237",
+        "P1523",
+        "1 1324",
+        "po 7944",
+        "Norte SA.S.",
+        "24/0112027",
+        "1310712027",
+        "16+1-25",
+    ] {
         assert!(confusable(t), "{t}");
     }
     for t in [
@@ -414,6 +451,7 @@ fn codes_easily_misread() {
         "Sur S.L",
         "24/01/2027",
         "1234567890",
+        "+576025551234",
     ] {
         assert!(!confusable(t), "{t}");
     }

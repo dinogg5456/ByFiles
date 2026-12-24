@@ -447,6 +447,13 @@ impl<'a> Source<'a> {
         Ok(page)
     }
 
+    /// Whether the text went through recognition for another language, which makes up the accents:
+    /// "Ferreteria" and "Fern\u{e5}ndez", the same way every time.
+    pub fn loses_accents(&self, page: usize, hints: &Hints) -> bool {
+        let scan = self.get(page).is_some_and(Page::is_scan);
+        scan && hints.has_spanish() && self.ocr.as_ref().is_some_and(|o| !o.spanish)
+    }
+
     /// Words found when recognising again only this part of a scan, at another size. A wrong digit
     /// seldom comes out the same twice.
     pub fn read_again(&self, page: usize, r: &Rect) -> Result<Option<String>> {

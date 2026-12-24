@@ -277,7 +277,7 @@ La transparencia también forma parte del producto.
 
 | Herramienta | Consideración |
 |:---|:---|
-| Documentos a Excel | Necesita una plantilla por cada diseño. En escaneos y fotos puede haber errores sin marcar: revisa los importes. |
+| Documentos a Excel | Necesita una plantilla por cada diseño. Para leer escaneos en español, instala ese idioma en Windows. En escaneos y fotos puede haber errores sin marcar: revisa los importes. |
 | Unir, dividir y comparar | Conservan los valores y el formato de los números, pero no las fórmulas, los colores ni los gráficos. |
 | Buscar y reemplazar | Cambia texto. No toca los números de las celdas, los gráficos ni las propiedades del archivo. |
 | PDF a Word | Reconstruye párrafos, tablas e imágenes. Diseños complejos pueden requerir ajustes manuales. |

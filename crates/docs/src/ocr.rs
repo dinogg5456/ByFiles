@@ -92,7 +92,7 @@ pub fn ocr_languages() -> Vec<String> {
 
 pub struct Recognizer {
     engine: OcrEngine,
-    spanish: bool,
+    pub spanish: bool,
     max: u32,
 }
 

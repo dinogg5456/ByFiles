@@ -609,5 +609,7 @@ fn facts_of_a_scan() {
     let f = name_facts(&cfg(), &png, None, &JobCtx::silent()).unwrap();
     assert_eq!(f.kind.as_deref(), Some("invoice"));
     assert_eq!(f.date, truths[2].value);
-    assert_eq!(f.issuer, truths[0].value);
+    // Without Spanish the accents come out wrong, and a misspelt name is worse than none.
+    let spanish = byfiles_docs::ocr_languages().iter().any(|l| l.starts_with("es"));
+    assert_eq!(f.issuer, truths[0].value.clone().filter(|_| spanish));
 }
