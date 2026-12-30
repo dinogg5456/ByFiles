@@ -96,8 +96,6 @@ fn remove_at(root: &str, name: &str) -> io::Result<()> {
 mod tests {
     use super::*;
 
-    const TEST: &str = r"Software\ByFiles-Test";
-
     /// Removes the throwaway key even when the test fails.
     struct Cleanup(String);
 
@@ -105,13 +103,12 @@ mod tests {
         fn drop(&mut self) {
             let user = RegKey::predef(HKEY_CURRENT_USER);
             let _ = user.delete_subkey_all(&self.0);
-            // Only succeeds once no other test is using it.
-            let _ = user.delete_subkey(TEST);
         }
     }
 
+    /// Each test has its own key: a shared parent could be deleted while another test uses it.
     fn scratch(name: &str) -> Cleanup {
-        Cleanup(format!(r"{TEST}\{name}-{}", std::process::id()))
+        Cleanup(format!(r"Software\ByFiles-Test-{name}-{}", std::process::id()))
     }
 
     #[test]
