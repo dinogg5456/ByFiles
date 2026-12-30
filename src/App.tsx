@@ -17,12 +17,13 @@ const VIEWS: Record<ScreenId, ComponentType | LazyExoticComponent<ComponentType>
   office: lazy(() => import("./screens/Office")),
   pdf: lazy(() => import("./screens/PdfTools")),
   ocr: lazy(() => import("./screens/Ocr")),
+  download: lazy(() => import("./screens/Download")),
   auto: lazy(() => import("./screens/Automate")),
   history: lazy(() => import("./screens/History")),
   settings: lazy(() => import("./screens/Settings")),
 };
 /** Hidden, these keep half-finished work. The others load fresh data each time. */
-const KEPT: readonly ScreenId[] = ["convert", "office", "pdf", "ocr"];
+const KEPT: readonly ScreenId[] = ["convert", "office", "pdf", "ocr", "download"];
 
 function onKeyDown(event: KeyboardEvent) {
   if (event.altKey || document.querySelector("dialog[open]")) return;

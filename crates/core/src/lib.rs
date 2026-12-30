@@ -36,6 +36,9 @@ pub enum ConvertError {
     NoText,
     #[error("invalid option: {0}")]
     InvalidOption(String),
+    /// A video from the web: what went wrong, as one of the codes the UI knows, and the detail.
+    #[error("{1}")]
+    Link(&'static str, String),
     #[error("{0}")]
     Io(#[from] std::io::Error),
     #[error("{0}")]
@@ -52,6 +55,7 @@ impl ConvertError {
             Self::InvalidInput(_) => "invalidInput",
             Self::NoText => "noText",
             Self::InvalidOption(_) => "invalidOption",
+            Self::Link(code, _) => code,
             Self::Io(_) => "io",
             Self::Failed(_) => "failed",
         }
@@ -175,7 +179,7 @@ impl JobCtx {
     }
 
     /// `fraction` is 0.0-1.0. `stage` is a stable key the UI translates:
-    /// "reading" | "converting" | "ocr" | "writing", or "alreadyOptimal" as the last one when
+    /// "reading" | "downloading" | "converting" | "ocr" | "writing", or "alreadyOptimal" as the last one when
     /// compressing gained nothing and the result is a plain copy.
     pub fn progress(&self, fraction: f32, stage: &str) {
         (self.progress)(fraction.clamp(0.0, 1.0), stage);

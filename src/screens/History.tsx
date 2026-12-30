@@ -117,7 +117,7 @@ function HistoryRow({ item }: { item: HistoryItem }) {
         <span className="row-text">
           <FileName name={item.name} />
           <small>
-            {item.tool ? <span>{t.pdf.names[item.tool as PdfTool["kind"]] ?? t.office.jobs[item.tool as OfficeTool["kind"]] ?? item.tool}</span> : null}
+            {item.tool ? <span>{t.pdf.names[item.tool as PdfTool["kind"]] ?? t.office.jobs[item.tool as OfficeTool["kind"]] ?? (item.tool === "download" ? t.links.job : undefined) ?? item.tool}</span> : null}
             <span>{time}</span>
             {item.ok ? <span>{t.history.took(formatDuration(item.durationMs, t))}</span> : null}
           </small>

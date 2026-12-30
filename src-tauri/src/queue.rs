@@ -1,6 +1,7 @@
 //! Job queue: a fixed pool of threads, of which at most `limit` work at once.
 use crate::office;
 use byfiles_core::{ConvertError, ConvertJob, JobCtx, OfficeToolRequest, PdfTool, PdfToolRequest, Result};
+use byfiles_media::links::LinkRequest;
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -45,6 +46,7 @@ pub enum Work {
     Convert(ConvertJob),
     Tool { request: PdfToolRequest, output_dir: PathBuf },
     Office { request: OfficeToolRequest, output_dir: PathBuf },
+    Link { request: LinkRequest, output_dir: PathBuf },
 }
 
 impl Work {
@@ -56,9 +58,16 @@ impl Work {
                 let (from, to) = office::formats(request);
                 (request.inputs.clone(), from, to, Some(office::kind(&request.tool).into()))
             }
+            Work::Link { request, .. } => {
+                (vec![PathBuf::from(&request.url)], request.format(), request.format(), Some("download".into()))
+            }
         };
-        let name =
-            inputs.first().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let name = match self {
+            Work::Link { request, .. } => request.title.clone(),
+            _ => {
+                inputs.first().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+            }
+        };
         Job {
             id,
             name,
@@ -80,7 +89,7 @@ impl Work {
         match self {
             Work::Convert(j) => j.options.password = Some(password),
             Work::Tool { request, .. } => request.password = Some(password),
-            Work::Office { .. } => {}
+            Work::Office { .. } | Work::Link { .. } => {}
         }
     }
 }

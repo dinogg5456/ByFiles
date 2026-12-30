@@ -14,7 +14,7 @@ use byfiles_core::{
 };
 use options::Settings;
 use probe::Probe;
-use progress::Progress;
+pub(crate) use progress::Progress;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use video::{Attempt, Context};

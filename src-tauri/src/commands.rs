@@ -7,11 +7,13 @@ use byfiles_core::{
     FORMATS, Family, FieldKind, FormatInfo, JobCtx, LearnedField, NameFacts, OfficeToolRequest, PdfInfo,
     PdfToolRequest, ReplaceCount, ReplaceRule, Route, SheetInfo, detect_format,
 };
+use byfiles_media::links::{self, Found, LinkRequest};
 use byfiles_system::{ExtractTemplate, HistoryItem, Profile, Settings, WatchRule};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
-use tauri::{AppHandle, State};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, LazyLock};
+use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_opener::OpenerExt;
 
 /// Dropping a whole drive must not freeze the app.
@@ -253,6 +255,58 @@ pub async fn rename_files(app: Shared<'_>, items: Vec<Rename>) -> Api<Vec<Rename
         Ok(done.collect())
     })
     .await
+}
+
+/// Version of the program that reads the video sites, if it is installed.
+#[tauri::command]
+pub async fn link_tools(app: Shared<'_>) -> Api<Option<String>> {
+    let app = app.inner().clone();
+    blocking(move || Ok(app.links.version())).await
+}
+
+/// Installs or updates it. Emits "link-tools" with 0.0-1.0.
+#[tauri::command]
+pub async fn link_tools_install(app: Shared<'_>, handle: AppHandle) -> Api<String> {
+    let app = app.inner().clone();
+    let last = AtomicU32::new(u32::MAX);
+    let ctx = JobCtx::new(Arc::default(), move |done, _| {
+        let percent = (done * 100.0) as u32;
+        if last.swap(percent, Ordering::Relaxed) != percent {
+            let _ = handle.emit("link-tools", done);
+        }
+    });
+    blocking(move || app.links.install(&ctx)).await
+}
+
+#[tauri::command]
+pub async fn look_link(app: Shared<'_>, url: String) -> Api<Found> {
+    let app = app.inner().clone();
+    blocking(move || links::look(&app.links, &url, &JobCtx::silent())).await
+}
+
+#[tauri::command]
+pub async fn link_thumbnail(url: String) -> Api<String> {
+    // A long list asks for all of its pictures at once.
+    static TURN: LazyLock<tauri::async_runtime::Mutex<()>> = LazyLock::new(Default::default);
+    let _turn = TURN.lock().await;
+    blocking(move || {
+        let data = links::thumbnail(&url, &JobCtx::silent())?;
+        let kind = match data.as_slice() {
+            [0xff, 0xd8, ..] => "jpeg",
+            [0x89, b'P', b'N', b'G', ..] => "png",
+            [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => "webp",
+            _ => return Err(ConvertError::Unsupported("unknown picture".into())),
+        };
+        Ok(format!("data:image/{kind};base64,{}", base64::engine::general_purpose::STANDARD.encode(data)))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn enqueue_links(app: Shared<'_>, requests: Vec<LinkRequest>, output_dir: Option<PathBuf>) -> Api<Vec<Job>> {
+    let output_dir = app.download_dir(output_dir)?;
+    let works = requests.into_iter().map(|request| Work::Link { request, output_dir: output_dir.clone() });
+    Ok(app.queue().push(works.collect(), None))
 }
 
 #[tauri::command]

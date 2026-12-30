@@ -1,4 +1,5 @@
 import { learnEn } from "./learn";
+import { linksEn } from "./links";
 import { officeEn } from "./office";
 import { sheetToolsEn } from "./sheetTools";
 import type { Dict } from "./es";
@@ -8,6 +9,7 @@ const files = (count: number) => n(count, "file", "files");
 
 export const en: Dict = {
   office: officeEn,
+  links: linksEn,
   sheetTools: sheetToolsEn,
   learn: learnEn,
   locale: "en",
@@ -35,7 +37,7 @@ export const en: Dict = {
     supportedFiles: "Supported files",
   },
   window: { minimize: "Minimise", maximize: "Maximise", restore: "Restore", close: "Close", main: "Sections" },
-  nav: { convert: "Convert", office: "Word & Excel", pdf: "PDF tools", ocr: "Scan text", auto: "Automate", history: "History", settings: "Settings" },
+  nav: { convert: "Convert", office: "Word & Excel", pdf: "PDF tools", ocr: "Scan text", download: "Download", auto: "Automate", history: "History", settings: "Settings" },
   boot: { failed: "ByFiles could not start", hint: "Close the app and open it again. If it keeps happening, reinstall ByFiles." },
   quit: {
     title: "Files are still converting",
@@ -57,6 +59,16 @@ export const en: Dict = {
       invalidOption: "One of the options is not valid",
       io: "The file could not be read or saved",
       failed: "The conversion failed",
+      offline: "The site cannot be reached",
+      linkSite: "This link is not from YouTube, TikTok or Instagram",
+      linkTools: "The download engine is not ready",
+      linkProtected: "The video is copy protected",
+      linkBlocked: "The site did not let this video be seen",
+      linkNoVideo: "There is no video in this link",
+      linkNoAudio: "The video has no sound",
+      linkLogin: "It can only be seen with an account",
+      linkGone: "The video is no longer available",
+      linkChanged: "The site changed and the video could not be read",
     },
     hint: {
       cancelled: "You can try again whenever you like.",
@@ -68,11 +80,21 @@ export const en: Dict = {
       invalidOption: "Check the options and try again.",
       io: "Check that the file exists, that no other program has it open and that the disk has free space.",
       failed: "Try again. If nothing changes, look at the details.",
+      offline: "Check your internet connection and try again.",
+      linkSite: "Copy the link from the video’s Share button.",
+      linkTools: "Install or update it in the Download tab.",
+      linkProtected: "ByFiles does not download protected videos.",
+      linkBlocked: "It may no longer exist, or there were many downloads in a row. Wait a while and try again.",
+      linkNoVideo: "A post with only photos or sound cannot be saved as a video.",
+      linkNoAudio: "You can download it as MP4.",
+      linkLogin: "ByFiles downloads what anyone can see without signing in.",
+      linkGone: "Open it in the browser to check the link.",
+      linkChanged: "Press Update under “Download engine” and try again.",
     },
   },
   jobs: {
     queued: "Waiting",
-    stage: { reading: "Reading", converting: "Converting", ocr: "Recognising text", writing: "Saving", alreadyOptimal: "Already as small as possible", "": "Working" },
+    stage: { reading: "Reading", downloading: "Downloading", converting: "Converting", ocr: "Recognising text", writing: "Saving", alreadyOptimal: "Already as small as possible", "": "Working" },
     done: "Done",
     cancelled: "Cancelled",
     outputs: files,

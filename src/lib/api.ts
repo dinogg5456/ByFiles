@@ -95,14 +95,28 @@ export interface NameFacts { date: string | null; kind: DocumentKind | null; iss
 /** to is null when it failed. The name may get " (2)" if it was taken. */
 export interface RenameResult { from: string; to: string | null; error: ApiError | null }
 
+/** One video. index: its place in a post with several, from 1. height: shorter side, null when unknown. */
+export interface LinkItem {
+  url: string; index: number | null; title: string; author: string | null;
+  /** seconds */ duration: number | null; height: number | null; thumbnail: string | null;
+  /** On air or not started yet: it cannot be downloaded. */ live: boolean;
+}
+/** more: only the first 200 are here. */
+export interface FoundLink { title: string; list: boolean; more: boolean; items: LinkItem[] }
+/** height null = the best there is. */
+export type LinkTarget = { kind: "mp4"; height: number | null } | { kind: "mp3"; kbps: number };
+export interface LinkRequest { url: string; index: number | null; title: string; target: LinkTarget; /** seconds */ start: number | null; end: number | null }
+
 export type JobState = "queued" | "running" | "done" | "failed" | "cancelled";
-export type ErrorCode = "cancelled" | "engineUnavailable" | "unsupported" | "password" | "invalidInput" | "noText" | "invalidOption" | "io" | "failed";
+export type ErrorCode = "cancelled" | "engineUnavailable" | "unsupported" | "password" | "invalidInput" | "noText" | "invalidOption" | "io" | "failed" | LinkErrorCode;
+export type LinkErrorCode =
+  | "offline" | "linkSite" | "linkTools" | "linkProtected" | "linkBlocked" | "linkNoVideo" | "linkNoAudio" | "linkLogin" | "linkGone" | "linkChanged";
 export interface Job {
   id: number; name: string; inputs: string[];
   from: string; to: string;
-  /** PdfTool or OfficeTool kind, null for conversions. */ tool: string | null;
+  /** PdfTool or OfficeTool kind, "download", null for conversions. */ tool: string | null;
   state: JobState; /** 0-1 */ progress: number;
-  stage: "reading" | "converting" | "ocr" | "writing" | "alreadyOptimal" | "";
+  stage: "reading" | "downloading" | "converting" | "ocr" | "writing" | "alreadyOptimal" | "";
   outputs: string[]; errorCode: ErrorCode | null; errorDetail: string | null;
   /** Set when a watched folder created the job. */ watchId: string | null;
 }
@@ -135,6 +149,16 @@ export const api = {
   enqueue: (files: { path: string; from: string; to: string }[], options: ConvertOptions, outputDir: string | null) =>
     invoke<Job[]>("enqueue", { files, options, outputDir }),
   runPdfTool: (request: PdfToolRequest, outputDir: string | null) => invoke<Job>("enqueue_pdf_tool", { request, outputDir }),
+  /** Version of yt-dlp, or null while it is not installed. */
+  linkTools: () => invoke<string | null>("link_tools"),
+  /** Downloads or updates yt-dlp and Deno. Returns the version. */
+  installLinkTools: () => invoke<string>("link_tools_install"),
+  onLinkTools: (cb: (progress: number) => void): Promise<UnlistenFn> => listen<number>("link-tools", (e) => cb(e.payload)),
+  lookLink: (url: string) => invoke<FoundLink>("look_link", { url }),
+  /** A data URL. */
+  linkThumbnail: (url: string) => invoke<string>("link_thumbnail", { url }),
+  /** outputDir null = the folder in settings, or Downloads. */
+  enqueueLinks: (requests: LinkRequest[], outputDir: string | null) => invoke<Job[]>("enqueue_links", { requests, outputDir }),
   jobs: () => invoke<Job[]>("list_jobs"),
   cancel: (id: number) => invoke<void>("cancel_job", { id }),
   retry: (id: number, password?: string) => invoke<void>("retry_job", { id, password: password ?? null }),

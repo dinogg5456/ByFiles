@@ -2,6 +2,7 @@
 mod av;
 mod ffmpeg;
 mod img;
+pub mod links;
 mod process;
 
 use byfiles_core::{Engine, PreviewImage, Result};

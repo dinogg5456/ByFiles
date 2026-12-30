@@ -7,7 +7,7 @@ import { notifyError, screenStore, type ScreenId } from "../state/ui";
 import { Mark } from "./Brand";
 import { ConfirmDialog } from "./Dialog";
 
-export const SCREENS: ScreenId[] = ["convert", "office", "pdf", "ocr", "auto", "history", "settings"];
+export const SCREENS: ScreenId[] = ["convert", "office", "pdf", "ocr", "download", "auto", "history", "settings"];
 
 export function TitleBar() {
   const t = useT();
