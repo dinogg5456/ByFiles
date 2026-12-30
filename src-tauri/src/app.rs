@@ -3,13 +3,16 @@ use crate::office::{self, Viewables};
 use crate::queue::{Host, Job, JobState, Queue, Work};
 use byfiles_core::{ConvertError, ConvertJob, ConvertOptions, JobCtx, Registry, Result, detect_format, format_by_id};
 use byfiles_docs::DocsConfig;
-use byfiles_media::MediaConfig;
+use byfiles_media::{
+    MediaConfig,
+    links::{self, LinkTools},
+};
 use byfiles_system::{HistoryItem, Store, WatchRule, Watcher};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_opener::OpenerExt;
 
 pub struct App {
@@ -17,6 +20,9 @@ pub struct App {
     pub docs: DocsConfig,
     pub store: Store,
     pub viewables: Viewables,
+    pub links: LinkTools,
+    /// The Downloads folder of Windows.
+    downloads: Option<PathBuf>,
     queue: OnceLock<Queue>,
     watcher: OnceLock<Watcher>,
     startup_files: Mutex<Vec<PathBuf>>,
@@ -42,6 +48,8 @@ impl App {
             docs: docs(),
             store: Store::open(data_dir)?,
             viewables: Viewables::default(),
+            links: LinkTools::new(data_dir.join("tools")),
+            downloads: handle.path().download_dir().ok(),
             queue: OnceLock::new(),
             watcher: OnceLock::new(),
             startup_files: Mutex::new(startup_files),
@@ -81,12 +89,19 @@ impl App {
         std::mem::take(&mut *self.startup_files.lock().unwrap_or_else(|e| e.into_inner()))
     }
 
-    /// Explicit choice, then the folder in settings, then next to the original.
+    /// None means next to the original. The interface already took the folder in settings into account.
     pub fn output_dir(&self, chosen: Option<PathBuf>, input: &Path) -> Result<PathBuf> {
-        if let Some(dir) = chosen.or(self.store.settings()?.output_dir) {
-            return Ok(dir);
-        }
-        input.parent().map(Path::to_path_buf).ok_or_else(|| ConvertError::InvalidOption("no output folder".into()))
+        chosen
+            .or_else(|| input.parent().map(Path::to_path_buf))
+            .ok_or_else(|| ConvertError::InvalidOption("no output folder".into()))
+    }
+
+    /// For what has no original to be next to.
+    pub fn download_dir(&self, chosen: Option<PathBuf>) -> Result<PathBuf> {
+        chosen
+            .or(self.store.settings()?.output_dir)
+            .or_else(|| self.downloads.clone())
+            .ok_or_else(|| ConvertError::InvalidOption("no output folder".into()))
     }
 
     pub fn convert_work(
@@ -143,6 +158,7 @@ impl Host for Desktop {
             Work::Convert(job) => self.app.registry.convert(job, ctx)?,
             Work::Tool { request, output_dir } => byfiles_docs::run_pdf_tool(&self.app.docs, request, output_dir, ctx)?,
             Work::Office { request, output_dir } => office::run(&self.app.registry, request, output_dir, ctx)?,
+            Work::Link { request, output_dir } => links::grab(&self.app.links, request, output_dir, ctx)?,
         };
         self.app.ignore_in_watches(&outputs);
         Ok(outputs)

@@ -113,6 +113,15 @@ Extract text from photographs and scanned documents using the language resources
 
 </td>
 </tr>
+<tr>
+<td colspan="2" valign="top">
+
+### Download videos
+
+Paste public links from YouTube, TikTok or Instagram and save them as **MP4** or **MP3**. Pick the quality, keep only a part, or choose videos from a playlist.
+
+</td>
+</tr>
 </table>
 
 ## A closer look.
@@ -135,6 +144,14 @@ Extract text from photographs and scanned documents using the language resources
 
 <br><br>
 
+### Download videos
+
+<img src="docs/images/descargar.png" width="100%" alt="A YouTube playlist with one video chosen to download">
+
+<sub>Paste a link or a playlist and choose what to keep. The picture shows free films by Blender.</sub>
+
+<br><br>
+
 ### Conversion workspace
 
 <img src="docs/images/convertir.png" width="100%" alt="ByFiles conversion interface">
@@ -151,6 +168,14 @@ Extract text from photographs and scanned documents using the language resources
 
 </div>
 
+### Downloading videos
+
+ByFiles uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [Deno](https://deno.com/). They are not in the installer: the first time you open **Download**, ByFiles asks before getting them from their official GitHub pages (68 MB) and checks their hashes.
+
+- Public content only. It does not use your accounts or open private, paid or protected videos.
+- Download your own videos, free ones, or those you have permission to keep. Each site's rules may not allow downloading.
+- ByFiles is not affiliated with YouTube, TikTok or Instagram.
+
 ## Privacy isn't an extra feature.
 
 It's how ByFiles works.
@@ -160,6 +185,7 @@ ByFiles processes files locally on your computer. Your documents don't need to t
 | Privacy principle | How ByFiles handles it |
 |:---|:---|
 | Local processing | Operations run on your computer. |
+| Internet use | Only **Download** connects, and only when you ask. Everything else works offline. |
 | No accounts | No registration required. |
 | No telemetry | No usage analytics or tracking. |
 | No background downloads | No automatic background downloads. |
@@ -229,6 +255,7 @@ We believe in being transparent about what software can and cannot do.
 - **Find and replace:** Changes text. Numbers in cells, charts and file properties stay as they are.
 - **PDF to Word:** Paragraphs, tables and images are reconstructed. Complex layouts may require manual adjustments.
 - **Signatures:** The signing tool places an image of your signature. It is not a certificate-based digital signature.
+- **Download:** When a site changes it may stop working until you press **Update**. Posts that need an account cannot be downloaded.
 - **Crop:** Cropping hides page margins but retains the underlying content in the file. Use Redact when permanently removing private information.
 
 ## Technology

@@ -9,7 +9,7 @@ export function ShortcutsDialog() {
   if (!open) return null;
   const { keys, ...text } = t.shortcuts;
   const groups: [title: string, rows: [keys: string[], action: string][]][] = [
-    [text.everywhere, [[[keys.ctrl, "O"], text.open], [[keys.ctrl, "1-6"], text.section], [["F1"], text.help], [["Esc"], text.close]]],
+    [text.everywhere, [[[keys.ctrl, "O"], text.open], [[keys.ctrl, "1-8"], text.section], [["F1"], text.help], [["Esc"], text.close]]],
     [text.convert, [[[keys.ctrl, keys.enter], text.start]]],
     [text.page, [[[keys.arrows], text.nudge], [[keys.shift, keys.arrows], text.resize], [[keys.del], text.remove]]],
     [text.sort, [[[keys.space], text.lift], [[keys.arrows], text.move]]],

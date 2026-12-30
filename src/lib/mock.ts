@@ -3,6 +3,7 @@ import type {
   ApiError, ErrorCode, Family, FileInfo, FormatInfo, HistoryItem, Job, Preview, Profile, Route, Settings, WatchRule,
 } from "./api";
 import type { Backend } from "./backend";
+import { mockLinks } from "./mockLinks";
 import { mockLearn } from "./mockLearn";
 import { mockSheets } from "./mockSheets";
 import { fileName, parentFolder } from "./paths";
@@ -134,7 +135,7 @@ async function run(id: number) {
   const started = Date.now();
   update(id, { state: "running", stage: "reading", progress: 0 });
   const { inputs, to, from, tool, name } = jobs.get(id)!;
-  const outputDir = parentFolder(inputs[0]);
+  const outputDir = tool === "download" ? "C:\\Users\\Ana\\Downloads" : parentFolder(inputs[0]);
   const steps = 14 + (id % 5) * 6;
   const finish = (change: Partial<Job>) => {
     update(id, change);
@@ -149,7 +150,7 @@ async function run(id: number) {
     const progress = step / steps;
     if (progress > 0.2 && inputs.some((path, i) => isLocked(path) && (perFile.get(id)?.[i] ?? passwords.get(id)) !== PASSWORD)) return finish({ state: "failed", errorCode: "password", errorDetail: "password required or incorrect" });
     if (progress > 0.5 && name.includes("dañado")) return finish({ state: "failed", errorCode: "invalidInput", errorDetail: "the file is damaged or unreadable: xref table not found at offset 44031" });
-    update(id, { progress, stage: progress < 0.2 ? "reading" : progress > 0.85 ? "writing" : tool === "ocr" ? "ocr" : "converting" });
+    update(id, { progress, stage: progress < 0.2 ? "reading" : progress > 0.85 ? "writing" : tool === "ocr" ? "ocr" : tool === "download" ? "downloading" : "converting" });
   }
   const stem = name.replace(/\.[^.]+$/, "");
   const many = to === "jpg" && from === "pdf" ? 8 : tool === "split" ? 3 : 1;
@@ -268,6 +269,16 @@ export const mockApi: Backend = {
     const job = create({ inputs, from, to: tool.kind === "fillTemplate" ? tool.output : tool.kind === "replaceText" ? from : "xlsx", tool: tool.kind });
     pump();
     return job;
+  },
+  ...mockLinks,
+  async enqueueLinks(requests) {
+    const created = requests.map((request) => {
+      const job = create({ inputs: [request.url], from: request.target.kind, to: request.target.kind, tool: "download" });
+      update(job.id, { name: request.title });
+      return jobs.get(job.id)!;
+    });
+    pump();
+    return created;
   },
   ...mockSheets,
   ...mockLearn,

@@ -9,7 +9,8 @@ const simulated = "__TAURI_INTERNALS__" in window ? null : await import("./mock"
 export const backend: Backend = simulated?.mockApi ?? api;
 export const platform: Platform = simulated?.mockPlatform ?? native;
 
-const CODES: readonly string[] = ["cancelled", "engineUnavailable", "unsupported", "password", "invalidInput", "noText", "invalidOption", "io", "failed"];
+const CODES: readonly string[] = ["cancelled", "engineUnavailable", "unsupported", "password", "invalidInput", "noText", "invalidOption", "io", "failed",
+  "offline", "linkSite", "linkTools", "linkProtected", "linkBlocked", "linkNoVideo", "linkNoAudio", "linkLogin", "linkGone", "linkChanged"];
 
 /** Commands reject with ApiError, but plugins and the IPC layer may throw anything. */
 export function toApiError(error: unknown): ApiError {

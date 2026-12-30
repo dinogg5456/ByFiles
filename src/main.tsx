@@ -10,6 +10,7 @@ import "./styles/pages.css";
 import "./styles/areas.css";
 import "./styles/sheet-tools.css";
 import "./styles/learn.css";
+import "./styles/download.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";

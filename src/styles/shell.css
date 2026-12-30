@@ -225,3 +225,15 @@
     opacity: 0;
   }
 }
+
+/* The eight sections have to fit in the smallest window. */
+@media (max-width: 1060px) {
+  .brand {
+    padding-right: 8px;
+    font-size: 0;
+  }
+  .titlebar nav button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}

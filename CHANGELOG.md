@@ -2,6 +2,21 @@
 
 Los números de versión siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.4.0
+
+### Nuevo
+
+- **Descargar:** guarda videos públicos de YouTube, TikTok e Instagram como MP4 o MP3. Permite pegar varios enlaces, elegir la calidad, quedarse con un trozo y escoger videos de una lista.
+- La primera vez, ByFiles pide permiso para bajar yt-dlp y Deno de sus páginas oficiales y comprueba sus huellas. No vienen en el instalador.
+
+### Cambiado
+
+- Es la primera parte de ByFiles que usa internet, y solo cuando tú pides una descarga o una actualización del motor. Lo demás sigue funcionando sin conexión.
+
+### Corregido
+
+- Elegir “Junto al original” ahora se respeta aunque en Ajustes haya otra carpeta.
+
 ## 0.3.0
 
 ByPDF pasa a llamarse **ByFiles**. El instalador reemplaza a ByPDF y conserva el historial, los ajustes y los perfiles.

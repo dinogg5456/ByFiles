@@ -1,4 +1,4 @@
-//! Runs FFmpeg without a window, without deadlocks, and never leaves it behind.
+//! Runs FFmpeg and other programs without a window, without deadlocks, and never leaves it behind.
 use byfiles_core::{ConvertError, JobCtx, Result};
 use std::collections::VecDeque;
 use std::ffi::OsString;
@@ -32,18 +32,36 @@ impl Outcome {
 }
 
 /// Kills the child if anything makes us leave early.
-struct Running(Child);
+struct Running {
+    child: Child,
+    /// Closing it also ends whatever the child started.
+    #[cfg(windows)]
+    _job: job::Job,
+}
 
 impl Drop for Running {
     fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
+        let _ = self.child.kill();
+        let _ = self.child.wait();
     }
 }
 
 pub fn run(program: &Path, args: &[OsString], ctx: &JobCtx, on_stdout: &mut dyn FnMut(&[u8])) -> Result<Outcome> {
+    run_in(None, program, args, ctx, on_stdout)
+}
+
+pub fn run_in(
+    dir: Option<&Path>,
+    program: &Path,
+    args: &[OsString],
+    ctx: &JobCtx,
+    on_stdout: &mut dyn FnMut(&[u8]),
+) -> Result<Outcome> {
     ctx.check()?;
     let mut command = Command::new(program);
+    if let Some(dir) = dir {
+        command.current_dir(dir);
+    }
     command.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(windows)]
     {
@@ -55,10 +73,13 @@ pub fn run(program: &Path, args: &[OsString], ctx: &JobCtx, on_stdout: &mut dyn 
     let child = command
         .spawn()
         .map_err(|e| ConvertError::EngineUnavailable(format!("{} could not start: {e}", program.display())))?;
-    #[cfg(windows)]
-    job::adopt(&child);
-    let mut child = Running(child);
-    let (Some(mut stdout), Some(stderr)) = (child.0.stdout.take(), child.0.stderr.take()) else {
+    let mut running = Running {
+        #[cfg(windows)]
+        _job: job::Job::adopt(&child),
+        child,
+    };
+    let child = &mut running.child;
+    let (Some(mut stdout), Some(stderr)) = (child.stdout.take(), child.stderr.take()) else {
         return Err(ConvertError::Failed("FFmpeg pipes".into()));
     };
 
@@ -97,7 +118,7 @@ pub fn run(program: &Path, args: &[OsString], ctx: &JobCtx, on_stdout: &mut dyn 
     }
     let status = loop {
         ctx.check()?;
-        match child.0.try_wait()? {
+        match child.try_wait()? {
             Some(status) => break status,
             None => thread::sleep(Duration::from_millis(5)),
         }
@@ -105,33 +126,40 @@ pub fn run(program: &Path, args: &[OsString], ctx: &JobCtx, on_stdout: &mut dyn 
     Ok(Outcome { success: status.success(), errors: errors.join().unwrap_or_default() })
 }
 
-/// Ties the children to this process, so a crash of the app does not leave them running.
+/// Ties the child, and whatever it starts, to this process: nothing is left running after a crash.
 #[cfg(windows)]
 mod job {
     use std::os::windows::io::AsRawHandle;
     use std::process::Child;
-    use std::sync::LazyLock;
-    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::Foundation::{CloseHandle, HANDLE};
     use windows::Win32::System::JobObjects::*;
 
-    struct Job(Option<HANDLE>);
-    // SAFETY: a job handle can be used from any thread.
-    unsafe impl Send for Job {}
-    unsafe impl Sync for Job {}
+    pub struct Job(Option<HANDLE>);
 
-    static JOB: LazyLock<Job> = LazyLock::new(|| unsafe {
-        let Ok(job) = CreateJobObjectW(None, None) else { return Job(None) };
-        let mut info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
-        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-        let size = size_of_val(&info) as u32;
-        let set =
-            SetInformationJobObject(job, JobObjectExtendedLimitInformation, std::ptr::from_ref(&info).cast(), size);
-        Job(set.is_ok().then_some(job))
-    });
+    impl Job {
+        pub fn adopt(child: &Child) -> Self {
+            // SAFETY: both handles are valid, and `info` is what this class of information expects.
+            unsafe {
+                let Ok(handle) = CreateJobObjectW(None, None) else { return Self(None) };
+                let job = Self(Some(handle));
+                let mut info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+                info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                let size = size_of_val(&info) as u32;
+                let info = std::ptr::from_ref(&info).cast();
+                if SetInformationJobObject(handle, JobObjectExtendedLimitInformation, info, size).is_ok() {
+                    let _ = AssignProcessToJobObject(handle, HANDLE(child.as_raw_handle()));
+                }
+                job
+            }
+        }
+    }
 
-    pub fn adopt(child: &Child) {
-        if let Some(job) = JOB.0 {
-            let _ = unsafe { AssignProcessToJobObject(job, HANDLE(child.as_raw_handle())) };
+    impl Drop for Job {
+        fn drop(&mut self) {
+            if let Some(handle) = self.0 {
+                // SAFETY: ours, and closed only here.
+                let _ = unsafe { CloseHandle(handle) };
+            }
         }
     }
 }

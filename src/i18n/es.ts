@@ -1,4 +1,5 @@
 import { learnEs } from "./learn";
+import { linksEs } from "./links";
 import { officeEs } from "./office";
 import { sheetToolsEs } from "./sheetTools";
 import type { ErrorCode, Family, Fidelity } from "../lib/api";
@@ -9,6 +10,7 @@ const files = (count: number) => n(count, "archivo", "archivos");
 
 export const es = {
   office: officeEs,
+  links: linksEs,
   sheetTools: sheetToolsEs,
   learn: learnEs,
   locale: "es" as string,
@@ -36,7 +38,7 @@ export const es = {
     supportedFiles: "Archivos compatibles",
   },
   window: { minimize: "Minimizar", maximize: "Maximizar", restore: "Restaurar", close: "Cerrar", main: "Secciones" },
-  nav: { convert: "Convertir", office: "Word y Excel", pdf: "Herramientas PDF", ocr: "Escanear texto", auto: "Automatizar", history: "Historial", settings: "Ajustes" },
+  nav: { convert: "Convertir", office: "Word y Excel", pdf: "Herramientas PDF", ocr: "Escanear texto", download: "Descargar", auto: "Automatizar", history: "Historial", settings: "Ajustes" },
   boot: { failed: "ByFiles no pudo iniciar", hint: "Cierra la app y ábrela de nuevo. Si vuelve a pasar, reinstala ByFiles." },
   quit: {
     title: "Hay conversiones en marcha",
@@ -60,6 +62,16 @@ export const es = {
       invalidOption: "Una de las opciones no es válida",
       io: "No se pudo leer o guardar el archivo",
       failed: "La conversión falló",
+      offline: "No hay conexión con la página",
+      linkSite: "Este enlace no es de YouTube, TikTok ni Instagram",
+      linkTools: "El motor de descargas no está listo",
+      linkProtected: "El video tiene protección anticopia",
+      linkBlocked: "La página no dejó ver este video",
+      linkNoVideo: "No hay ningún video en este enlace",
+      linkNoAudio: "El video no tiene sonido",
+      linkLogin: "Solo se ve con una cuenta",
+      linkGone: "El video ya no está disponible",
+      linkChanged: "La página cambió y no se pudo leer el video",
     } as Record<ErrorCode, string>,
     hint: {
       cancelled: "Puedes volver a intentarlo cuando quieras.",
@@ -71,11 +83,21 @@ export const es = {
       invalidOption: "Revisa las opciones y vuelve a intentarlo.",
       io: "Comprueba que el archivo exista, que no esté abierto en otro programa y que haya espacio en el disco.",
       failed: "Vuelve a intentarlo. Si sigue igual, mira los detalles.",
+      offline: "Comprueba tu internet y vuelve a intentarlo.",
+      linkSite: "Copia el enlace desde el botón Compartir del video.",
+      linkTools: "Instálalo o actualízalo en la pestaña Descargar.",
+      linkProtected: "ByFiles no descarga videos protegidos.",
+      linkBlocked: "Puede que ya no exista o que hayas hecho muchas descargas seguidas. Espera un rato y vuelve a intentarlo.",
+      linkNoVideo: "Si la publicación solo tiene fotos o sonido, no se puede guardar como video.",
+      linkNoAudio: "Puedes descargarlo como MP4.",
+      linkLogin: "ByFiles descarga lo que cualquiera puede ver sin iniciar sesión.",
+      linkGone: "Ábrelo en el navegador para comprobar el enlace.",
+      linkChanged: "Pulsa Actualizar en “Motor de descargas” y vuelve a intentarlo.",
     } as Record<ErrorCode, string>,
   },
   jobs: {
     queued: "En espera",
-    stage: { reading: "Leyendo", converting: "Convirtiendo", ocr: "Reconociendo texto", writing: "Guardando", alreadyOptimal: "Ya pesaba lo mínimo", "": "Procesando" },
+    stage: { reading: "Leyendo", downloading: "Descargando", converting: "Convirtiendo", ocr: "Reconociendo texto", writing: "Guardando", alreadyOptimal: "Ya pesaba lo mínimo", "": "Procesando" },
     done: "Listo",
     cancelled: "Cancelado",
     outputs: files,
