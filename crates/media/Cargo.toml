@@ -16,7 +16,7 @@ ravif = { version = "0.13", default-features = false, features = ["threading"] }
 rgb = "0.8"
 # Without "svgz": gzip input would be an unbounded decompression.
 resvg = { version = "0.51", default-features = false, features = ["text", "system-fonts", "memmap-fonts", "raster-images"] }
-moxcms = "0.8"
+moxcms = "0.9"
 fast_image_resize = { version = "6.2", features = ["image"] }
 kamadak-exif = "0.6"
 img-parts = "0.4"
