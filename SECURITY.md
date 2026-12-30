@@ -7,7 +7,7 @@ Nos interesan sobre todo:
 - Archivos que al convertirse ejecuten código, escriban fuera de la carpeta de destino o lean otros archivos.
 - Texto que se pueda recuperar de un PDF después de usar **Tachar**.
 - Contraseñas o contenido de documentos que terminen en el registro, el historial o los ajustes.
-- Cualquier conexión a internet hecha por la app.
+- Conexiones a internet fuera de la pestaña **Descargar**, o descargas del motor que se salten la comprobación de huellas.
 
 **English.** Please do not open a public issue. Use **Security > Report a vulnerability** in this repository, with the ByFiles version and steps to reproduce. Do not attach documents with personal data.
 

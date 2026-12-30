@@ -6,7 +6,7 @@
 
 ### Todos tus archivos. Todas tus herramientas. Un solo lugar.
 
-Convierte documentos, imágenes, audio y video directamente en tu PC con Windows. Sin subir archivos a internet, sin cuentas y sin complicaciones.
+Convierte documentos, imágenes, audio y video directamente en tu PC con Windows. Sin subir tus archivos a internet, sin cuentas y sin complicaciones.
 
 **Desarrollado por ByLabs.**
 
@@ -115,6 +115,15 @@ Deja que ByFiles se encargue de las tareas repetitivas:
 
 </td>
 </tr>
+<tr>
+<td colspan="2" valign="top">
+
+### Descargar videos
+
+Pega enlaces públicos de YouTube, TikTok o Instagram y guárdalos como **MP4** o **MP3**. Elige la calidad, quédate solo con un trozo o escoge videos de una lista.
+
+</td>
+</tr>
 </table>
 
 ## Formatos compatibles
@@ -150,6 +159,14 @@ ByFiles ofrece 341 combinaciones de conversión entre los formatos compatibles.
 
 <br><br>
 
+### Descargar videos
+
+<img src="docs/images/descargar.png" width="100%" alt="Lista de YouTube con un video elegido para descargar">
+
+<sub>Pega un enlace o una lista y elige qué guardar. En la imagen, películas libres de Blender.</sub>
+
+<br><br>
+
 ### Conversión de archivos
 
 <img src="docs/images/convertir.png" width="100%" alt="Pantalla de conversión de ByFiles">
@@ -174,6 +191,14 @@ ByFiles ofrece 341 combinaciones de conversión entre los formatos compatibles.
 
 </div>
 
+### Descargar videos
+
+ByFiles usa [yt-dlp](https://github.com/yt-dlp/yt-dlp) y [Deno](https://deno.com/). No vienen en el instalador: la primera vez que abres **Descargar**, ByFiles te pide permiso para bajarlos de sus páginas oficiales en GitHub (68 MB) y comprueba sus huellas.
+
+- Solo funciona con contenido público. No usa tus cuentas ni abre videos privados, de pago o protegidos.
+- Descarga tus propios videos, los de uso libre o los que tengas permiso para guardar. Las normas de cada página pueden no permitir la descarga.
+- ByFiles no tiene relación con YouTube, TikTok ni Instagram.
+
 ## Privacidad desde el diseño.
 
 Tus documentos pueden contener información personal, académica o empresarial. Por eso ByFiles está diseñado para procesarlos directamente en tu computadora.
@@ -181,6 +206,7 @@ Tus documentos pueden contener información personal, académica o empresarial. 
 | Principio | Implementación |
 |:---|:---|
 | Procesamiento local | Los archivos se procesan en tu equipo. |
+| Conexión a internet | Solo la usa **Descargar**, cuando tú lo pides. El resto funciona sin conexión. |
 | Sin cuentas | No necesitas registrarte. |
 | Sin telemetría | No recopila estadísticas de uso. |
 | Sin descargas en segundo plano | No realiza descargas automáticas en segundo plano. |
@@ -283,6 +309,7 @@ La transparencia también forma parte del producto.
 | PDF a Word | Reconstruye párrafos, tablas e imágenes. Diseños complejos pueden requerir ajustes manuales. |
 | Firmar | Inserta una imagen de tu firma. No es una firma digital basada en certificados. |
 | Recortar | Oculta los bordes, pero conserva el contenido subyacente. |
+| Descargar | Cuando YouTube, TikTok o Instagram cambian, puede dejar de funcionar hasta que pulses **Actualizar**. Algunas publicaciones solo se ven con una cuenta y no se pueden descargar. |
 | OCR | Reconoce únicamente los idiomas instalados en Windows. |
 
 ## Desarrollo y compilación

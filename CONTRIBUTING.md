@@ -18,7 +18,7 @@ npm run tauri dev
 |---|---|
 | `crates/core` | Contrato común: formatos, rutas, opciones, errores y escritura segura |
 | `crates/docs` | PDF, Office, EPUB, OCR y herramientas PDF |
-| `crates/media` | Imágenes, audio y video |
+| `crates/media` | Imágenes, audio, video y descargas por enlace (`links`) |
 | `crates/data` | Hojas, datos y comprimidos |
 | `crates/office` | Texto dentro de Word, Excel y PowerPoint sin tocar el resto del archivo |
 | `crates/system` | Historial, ajustes, perfiles, carpetas vigiladas y menú del Explorador |
@@ -57,11 +57,13 @@ node tests/e2e/routes.mjs C:\carpeta-vacia
 node tests/e2e/tools.mjs C:\carpeta-vacia
 node tests/e2e/office.mjs C:\carpeta-vacia
 node tests/e2e/system.mjs C:\carpeta-vacia
+node tests/e2e/links.mjs C:\carpeta-vacia   # usa internet
 ```
 
 ## Reglas que no se negocian
 
-- Nada sale del equipo: ni telemetría, ni descargas, ni recursos remotos dentro de los documentos.
+- Nada sale del equipo: ni telemetría ni recursos remotos dentro de los documentos. Solo `links` se conecta, y solo cuando la persona lo pide.
+- `links` descarga contenido público. Nada de cuentas, cookies, videos protegidos ni rodeos a los controles de las páginas.
 - El archivo original no se toca.
 - Las contraseñas no se guardan ni se registran, y el registro no lleva nombres de archivos.
 - No se enlazan bibliotecas GPL o AGPL. FFmpeg se ejecuta como programa aparte.

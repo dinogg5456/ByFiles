@@ -559,7 +559,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
 name = "byfiles"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "byfiles-core",
@@ -585,7 +585,7 @@ dependencies = [
 
 [[package]]
 name = "byfiles-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -594,7 +594,7 @@ dependencies = [
 
 [[package]]
 name = "byfiles-data"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "byfiles-core",
  "calamine",
@@ -618,7 +618,7 @@ dependencies = [
 
 [[package]]
 name = "byfiles-docs"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64 0.23.1",
  "byfiles-core",
@@ -644,7 +644,7 @@ dependencies = [
 
 [[package]]
 name = "byfiles-media"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "byfiles-core",
  "fast_image_resize",
@@ -660,14 +660,16 @@ dependencies = [
  "rgb",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "tiff",
+ "url",
  "windows 0.101.0",
 ]
 
 [[package]]
 name = "byfiles-office"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "byfiles-core",
  "quick-xml 0.43.0",
@@ -678,7 +680,7 @@ dependencies = [
 
 [[package]]
 name = "byfiles-system"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "byfiles-core",
  "rusqlite",
